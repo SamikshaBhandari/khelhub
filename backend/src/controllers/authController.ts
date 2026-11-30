@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import { sendEmail } from '../utils/sendEmail.js';
+import { AuthRequest } from '../middleware/authMiddleware.js';
 
 export const register = async (req: Request, res: Response): Promise<any> => {
     try {
@@ -128,6 +129,53 @@ export const login = async (req: Request, res: Response): Promise<any> => {
         });
     } catch (err) {
         console.error('Login Error:', err);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const changePassword = async (req: AuthRequest, res: Response): Promise<any> => {
+    try {
+        const userId = req.user?.id;
+        const { currentPassword, newPassword } = req.body;
+
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required.' });
+        }
+        if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+            return res.status(400).json({ error: 'Current password and new password are required.' });
+        }
+        if (newPassword.length < 8) {
+            return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+        }
+        if (currentPassword === newPassword) {
+            return res.status(400).json({ error: 'New password must be different from the current password.' });
+        }
+
+        const userResult = await pool.query(
+            'SELECT password FROM users WHERE id = $1',
+            [userId]
+        );
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found.' });
+        }
+
+        const isCurrentPasswordValid = await bcrypt.compare(
+            currentPassword,
+            userResult.rows[0].password
+        );
+        if (!isCurrentPasswordValid) {
+            return res.status(400).json({ error: 'Current password is incorrect.' });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await pool.query(
+            'UPDATE users SET password = $1 WHERE id = $2',
+            [hashedPassword, userId]
+        );
+
+        return res.status(200).json({ message: 'Password changed successfully. Please log in again.' });
+    } catch (error) {
+        console.error('Change Password Error:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
