@@ -179,7 +179,7 @@ export const createBooking = async (req: AuthRequest, res: Response): Promise<an
                AND g.is_available IS TRUE
                AND g.opening_time <= $4::time
                AND g.closing_time >= $4::time + INTERVAL '1 hour'
-             RETURNING id, ground_id, booking_date, start_time, end_time,
+             RETURNING id, ground_id, booking_date::text AS booking_date, start_time, end_time,
                        booking_status, payment_method, payment_status,
                        price_at_booking, rules_at_booking, created_at`,
             [userId, groundId, bookingDate, startTime]
@@ -208,7 +208,7 @@ export const getMyBookings = async (req: AuthRequest, res: Response): Promise<an
     try {
         const result = await pool.query(
             `SELECT b.id, b.ground_id, g.name AS ground_name, g.location,
-                    b.booking_date, b.start_time, b.end_time, b.booking_status,
+                    b.booking_date::text AS booking_date, b.start_time, b.end_time, b.booking_status,
                     b.payment_method, b.payment_status, b.price_at_booking,
                     b.rules_at_booking, b.created_at
              FROM bookings b
