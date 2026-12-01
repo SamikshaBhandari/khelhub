@@ -75,9 +75,11 @@ export const getAvailability = async (req: AuthRequest, res: Response): Promise<
                 [groundId, bookingDate, slotTimes]
             ),
             pool.query(
-                `SELECT $1::date < CURRENT_DATE AS is_past_date,
-                        CASE WHEN $1::date = CURRENT_DATE
-                             THEN LOCALTIME::time
+                `SELECT $1::date <
+                            (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date AS is_past_date,
+                        CASE WHEN $1::date =
+                                  (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                             THEN (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::time
                              ELSE NULL::time
                         END AS current_time`,
                 [bookingDate]
@@ -158,8 +160,11 @@ export const createBooking = async (req: AuthRequest, res: Response): Promise<an
         }
 
         const pastSlot = await pool.query(
-            `SELECT $1::date < CURRENT_DATE
-                    OR ($1::date = CURRENT_DATE AND $2::time <= LOCALTIME) AS is_past`,
+            `SELECT $1::date < (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                    OR (
+                        $1::date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                        AND $2::time <= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::time
+                    ) AS is_past`,
             [bookingDate, startTime]
         );
         if (pastSlot.rows[0].is_past) {
@@ -240,9 +245,13 @@ export const cancelBooking = async (req: AuthRequest, res: Response): Promise<an
              WHERE id = $1
                AND user_id = $2
                AND booking_status IN ('pending', 'confirmed')
+               AND payment_status <> 'paid'
                AND (
-                    booking_date > CURRENT_DATE
-                    OR (booking_date = CURRENT_DATE AND start_time > LOCALTIME)
+                    booking_date > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                    OR (
+                        booking_date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                        AND start_time > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::time
+                    )
                )
              RETURNING id, booking_status`,
             [bookingId, userId]
@@ -257,6 +266,90 @@ export const cancelBooking = async (req: AuthRequest, res: Response): Promise<an
         });
     } catch (error) {
         console.error('Cancel Booking Error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const cancelGroundBooking = async (req: AuthRequest, res: Response): Promise<any> => {
+    const userId = getUserId(req, res);
+    if (!userId) return;
+
+    try {
+        const bookingId = Number(req.params.id);
+        if (!Number.isInteger(bookingId) || bookingId <= 0) {
+            return res.status(400).json({ error: 'Invalid booking ID.' });
+        }
+
+        const result = await pool.query(
+            `UPDATE bookings b
+             SET booking_status = 'cancelled'
+             FROM grounds g
+             WHERE b.id = $1
+               AND b.ground_id = g.id
+               AND g.owner_id = $2
+               AND b.booking_status IN ('pending', 'confirmed')
+               AND b.payment_status <> 'paid'
+               AND (
+                    b.booking_date > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                    OR (
+                        b.booking_date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                        AND b.start_time > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::time
+                    )
+               )
+             RETURNING b.id, b.booking_status`,
+            [bookingId, userId]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: 'Booking not found, not managed by you, already paid, or no longer cancellable.',
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Booking cancelled successfully.',
+            booking: result.rows[0],
+        });
+    } catch (error) {
+        console.error('Cancel Ground Booking Error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const markGroundBookingPaid = async (req: AuthRequest, res: Response): Promise<any> => {
+    const userId = getUserId(req, res);
+    if (!userId) return;
+
+    try {
+        const bookingId = Number(req.params.id);
+        if (!Number.isInteger(bookingId) || bookingId <= 0) {
+            return res.status(400).json({ error: 'Invalid booking ID.' });
+        }
+
+        const result = await pool.query(
+            `UPDATE bookings b
+             SET payment_status = 'paid'
+             FROM grounds g
+             WHERE b.id = $1
+               AND b.ground_id = g.id
+               AND g.owner_id = $2
+               AND b.booking_status = 'confirmed'
+               AND b.payment_method = 'on_site'
+               AND b.payment_status IN ('unpaid', 'pending')
+             RETURNING b.id, b.payment_status`,
+            [bookingId, userId]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: 'Unpaid on-site booking not found or not managed by you.',
+            });
+        }
+
+        return res.status(200).json({
+            message: 'On-site payment marked as paid.',
+            booking: result.rows[0],
+        });
+    } catch (error) {
+        console.error('Mark Ground Booking Paid Error:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
