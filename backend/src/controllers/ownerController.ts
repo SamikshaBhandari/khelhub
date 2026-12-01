@@ -215,7 +215,8 @@ export const updateMyGround = async (req: AuthRequest, res: Response): Promise<a
                  FROM bookings
                  WHERE ground_id = $1
                    AND booking_status IN ('pending', 'confirmed')
-                   AND booking_date >= CURRENT_DATE
+                   AND booking_date >=
+                       (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
                    AND (start_time < $2::time OR end_time > $3::time)
                  LIMIT 1`,
                 [groundId, openingTime, closingTime]
