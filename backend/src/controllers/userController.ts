@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+import { requestOwnerRole } from './ownerApplicationController.js';
 
 // Get logged-in user's profile
 export const getProfile = async (req: AuthRequest, res: Response): Promise<any> => {
@@ -72,3 +73,5 @@ export const deleteProfile = async (req: AuthRequest, res: Response): Promise<an
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
+
+export const applyForOwnerRole = requestOwnerRole;
