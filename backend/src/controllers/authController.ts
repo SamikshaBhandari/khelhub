@@ -9,6 +9,11 @@ import { AuthRequest } from '../middleware/authMiddleware.js';
 export const register = async (req: Request, res: Response): Promise<any> => {
     try {
         const { name, email, password, phone, address } = req.body;
+        const accountType = req.body?.accountType ?? 'player';
+
+        if (accountType !== 'player' && accountType !== 'owner') {
+            return res.status(400).json({ error: 'accountType must be player or owner.' });
+        }
 
         if (typeof name !== 'string' || !name.trim()) {
             return res.status(400).json({ error: 'Name is required.' });
@@ -48,6 +53,7 @@ export const register = async (req: Request, res: Response): Promise<any> => {
         const otp = randomInt(100000, 1000000).toString();
 
         const hashedPassword = await bcrypt.hash(password, 10);
+        const role = accountType === 'owner' ? 'owner_pending' : 'user';
         const newUser = await pool.query(
             `INSERT INTO users (name, email, password, phone, address, role, is_verified, verification_token) 
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
@@ -58,7 +64,7 @@ export const register = async (req: Request, res: Response): Promise<any> => {
                 hashedPassword,
                 phone || null,
                 address || null,
-                'user',
+                role,
                 false,
                 otp,
             ]
@@ -72,7 +78,9 @@ export const register = async (req: Request, res: Response): Promise<any> => {
         );
 
         return res.status(201).json({
-            message: 'User registered successfully! Please check your email for the verification OTP.',
+            message: accountType === 'owner'
+                ? 'Venue owner registration received. Please verify your email; an administrator must approve your account before you can manage grounds.'
+                : 'Player registered successfully! Please check your email for the verification OTP.',
             user: newUser.rows[0],
         });
     } catch (err: unknown) {

@@ -7,26 +7,34 @@ export const getAllGrounds = async (req: Request, res: Response): Promise<any> =
         // URL bata ?sport_type=Futsal ya ?search=Itahari jasto query parameters linchha
         const { sport_type, search } = req.query;
 
-        // Suru ko base query: available matra dekhaune
-        let query = 'SELECT * FROM grounds WHERE is_available = TRUE';
+        let query = `SELECT g.*, ratings.average_rating, ratings.review_count
+                     FROM grounds g
+                     LEFT JOIN LATERAL (
+                         SELECT ROUND(AVG(r.rating)::numeric, 1) AS average_rating,
+                                COUNT(r.id)::integer AS review_count
+                         FROM public.reviews r
+                         JOIN public.bookings b ON b.id = r.booking_id
+                         WHERE b.ground_id = g.id
+                     ) ratings ON TRUE
+                     WHERE g.is_available = TRUE`;
         const values: any[] = [];
         let paramIndex = 1;
 
         // Sport type filter diya cha bhane query ma thapne 
         if (sport_type && String(sport_type).trim() !== '') {
-            query += ` AND LOWER(sport_type) = LOWER($${paramIndex++})`;
+            query += ` AND LOWER(g.sport_type) = LOWER($${paramIndex++})`;
             values.push(String(sport_type).trim());
         }
 
         // Ground ko naam ya location ma search gareko cha bhane query ma thapne
         if (search && String(search).trim() !== '') {
-            query += ` AND (LOWER(name) LIKE LOWER($${paramIndex}) OR LOWER(location) LIKE LOWER($${paramIndex}))`;
+            query += ` AND (LOWER(g.name) LIKE LOWER($${paramIndex}) OR LOWER(g.location) LIKE LOWER($${paramIndex}))`;
             values.push(`%${String(search).trim()}%`);
             paramIndex++;
         }
 
         // ID anusar milayera data taanne
-        query += ' ORDER BY id ASC';
+        query += ' ORDER BY g.id ASC';
 
         const result = await pool.query(query, values);
         return res.status(200).json({ grounds: result.rows });
@@ -47,7 +55,19 @@ export const getGroundById = async (req: Request, res: Response): Promise<any> =
             return res.status(400).json({ error: 'Invalid ground ID!' });
         }
 
-        const result = await pool.query('SELECT * FROM grounds WHERE id = $1', [groundId]);
+        const result = await pool.query(
+            `SELECT g.*, ratings.average_rating, ratings.review_count
+             FROM grounds g
+             LEFT JOIN LATERAL (
+                 SELECT ROUND(AVG(r.rating)::numeric, 1) AS average_rating,
+                        COUNT(r.id)::integer AS review_count
+                 FROM public.reviews r
+                 JOIN public.bookings b ON b.id = r.booking_id
+                 WHERE b.ground_id = g.id
+             ) ratings ON TRUE
+             WHERE g.id = $1`,
+            [groundId]
+        );
 
         // Tyo ID ko ground chaina bhane 404 Not Found
         if (result.rows.length === 0) {

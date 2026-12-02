@@ -215,9 +215,16 @@ export const getMyBookings = async (req: AuthRequest, res: Response): Promise<an
             `SELECT b.id, b.ground_id, g.name AS ground_name, g.location,
                     b.booking_date::text AS booking_date, b.start_time, b.end_time, b.booking_status,
                     b.payment_method, b.payment_status, b.price_at_booking,
-                    b.rules_at_booking, b.created_at
+                    b.rules_at_booking, b.created_at,
+                    r.id AS review_id, r.rating AS review_rating, r.comment AS review_comment,
+                    (
+                        b.booking_status = 'confirmed'
+                        AND (b.booking_date + b.end_time) <=
+                            (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')
+                    ) AS can_review
              FROM bookings b
              JOIN grounds g ON g.id = b.ground_id
+             LEFT JOIN public.reviews r ON r.booking_id = b.id
              WHERE b.user_id = $1
              ORDER BY b.booking_date DESC, b.start_time DESC`,
             [userId]

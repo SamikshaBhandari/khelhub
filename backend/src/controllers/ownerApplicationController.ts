@@ -2,36 +2,6 @@ import { Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 
-export const requestOwnerRole = async (req: AuthRequest, res: Response): Promise<any> => {
-    const userId = req.user?.id;
-    if (!userId) {
-        return res.status(401).json({ error: 'Authentication required.' });
-    }
-
-    try {
-        const result = await pool.query(
-            `UPDATE users
-             SET role = 'owner_pending'
-             WHERE id = $1 AND role = 'user'
-             RETURNING id, name, email, role`,
-            [userId]
-        );
-        if (result.rows.length === 0) {
-            return res.status(409).json({
-                error: 'Only regular user accounts can submit an owner request.',
-            });
-        }
-
-        return res.status(200).json({
-            message: 'Owner access request submitted for admin review.',
-            user: result.rows[0],
-        });
-    } catch (error) {
-        console.error('Request Owner Role Error:', error);
-        return res.status(500).json({ error: 'Internal Server Error' });
-    }
-};
-
 export const getOwnerRequests = async (_req: AuthRequest, res: Response): Promise<any> => {
     try {
         const result = await pool.query(

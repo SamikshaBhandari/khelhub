@@ -142,6 +142,13 @@ export const updateMyGround = async (req: AuthRequest, res: Response): Promise<a
         if (!Number.isInteger(groundId) || groundId <= 0) {
             return res.status(400).json({ error: 'Invalid ground ID.' });
         }
+        if (
+            typeof req.body !== 'object' ||
+            req.body === null ||
+            Array.isArray(req.body)
+        ) {
+            return res.status(400).json({ error: 'A JSON object with ground fields is required.' });
+        }
 
         const updates: Array<{ column: string; value: unknown }> = [];
         for (const [field, column] of Object.entries(editableFields)) {
