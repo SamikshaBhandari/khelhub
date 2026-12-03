@@ -1,6 +1,34 @@
 import { Response } from 'express';
+import { randomUUID } from 'node:crypto';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+
+const groundImageDirectory = path.resolve(__dirname, '../../uploads/grounds');
+
+const getImageExtension = (file: Express.Multer.File): string | null => {
+    const bytes = file.buffer;
+    if (
+        file.mimetype === 'image/jpeg' &&
+        bytes.length >= 3 &&
+        bytes[0] === 0xff &&
+        bytes[1] === 0xd8 &&
+        bytes[2] === 0xff
+    ) return 'jpg';
+    if (
+        file.mimetype === 'image/png' &&
+        bytes.length >= 8 &&
+        bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    ) return 'png';
+    if (
+        file.mimetype === 'image/webp' &&
+        bytes.length >= 12 &&
+        bytes.toString('ascii', 0, 4) === 'RIFF' &&
+        bytes.toString('ascii', 8, 12) === 'WEBP'
+    ) return 'webp';
+    return null;
+};
 
 const editableFields = {
     name: 'name',
@@ -32,6 +60,45 @@ const isWholeHour = (value: unknown): value is string =>
 
 const isStringArray = (value: unknown): value is string[] =>
     Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+export const uploadGroundImages = async (req: AuthRequest, res: Response): Promise<any> => {
+    const files = Array.isArray(req.files) ? req.files : [];
+    if (files.length === 0) {
+        return res.status(400).json({ error: 'Select at least one image to upload.' });
+    }
+
+    const preparedFiles = files.map((file) => ({
+        file,
+        extension: getImageExtension(file),
+    }));
+    if (preparedFiles.some(({ extension }) => extension === null)) {
+        return res.status(400).json({ error: 'One or more files are not valid JPEG, PNG, or WebP images.' });
+    }
+
+    const savedPaths: string[] = [];
+    try {
+        await mkdir(groundImageDirectory, { recursive: true });
+        const images: string[] = [];
+        for (const { file, extension } of preparedFiles) {
+            const fileName = `${randomUUID()}.${extension}`;
+            const filePath = path.join(groundImageDirectory, fileName);
+            await writeFile(filePath, file.buffer, { flag: 'wx' });
+            savedPaths.push(filePath);
+            images.push(`/uploads/grounds/${fileName}`);
+        }
+        return res.status(201).json({ images });
+    } catch (error) {
+        await Promise.all(savedPaths.map(async (filePath) => {
+            try {
+                await unlink(filePath);
+            } catch (cleanupError) {
+                console.error('Ground Image Cleanup Error:', cleanupError);
+            }
+        }));
+        console.error('Upload Ground Images Error:', error);
+        return res.status(500).json({ error: 'We could not save the selected images.' });
+    }
+};
 
 export const getMyGrounds = async (req: AuthRequest, res: Response): Promise<any> => {
     const userId = getUserId(req, res);
