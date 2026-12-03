@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+import { isMissingReviewTable, reviewSchemaSetupMessage } from '../utils/reviewSchemaError.js';
 
 export const getGroundReviews = async (req: Request, res: Response): Promise<any> => {
     try {
@@ -24,6 +25,9 @@ export const getGroundReviews = async (req: Request, res: Response): Promise<any
         return res.status(200).json({ reviews: result.rows });
     } catch (error) {
         console.error('Get Ground Reviews Error:', error);
+        if (isMissingReviewTable(error)) {
+            return res.status(503).json({ error: reviewSchemaSetupMessage });
+        }
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
@@ -86,6 +90,9 @@ export const upsertBookingReview = async (req: AuthRequest, res: Response): Prom
         });
     } catch (error) {
         console.error('Save Booking Review Error:', error);
+        if (isMissingReviewTable(error)) {
+            return res.status(503).json({ error: reviewSchemaSetupMessage });
+        }
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
