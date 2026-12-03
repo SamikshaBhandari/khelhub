@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+import { isMissingReviewTable, reviewSchemaSetupMessage } from '../utils/reviewSchemaError.js';
 
 const isValidDate = (value: unknown): value is string => {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -232,6 +233,9 @@ export const getMyBookings = async (req: AuthRequest, res: Response): Promise<an
         return res.status(200).json({ bookings: result.rows });
     } catch (error) {
         console.error('Get My Bookings Error:', error);
+        if (isMissingReviewTable(error)) {
+            return res.status(503).json({ error: reviewSchemaSetupMessage });
+        }
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
