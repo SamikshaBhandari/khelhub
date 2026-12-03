@@ -4,6 +4,7 @@ import {
     getMyGroundBookings,
     getMyGrounds,
     updateMyGround,
+    uploadGroundImages,
 } from '../controllers/ownerController.js';
 import {
     cancelGroundBooking,
@@ -11,10 +12,12 @@ import {
 } from '../controllers/bookingController.js';
 import { authenticateUser } from '../middleware/authMiddleware.js';
 import { requireRoles } from '../middleware/roleMiddleware.js';
+import { uploadGroundImagesMiddleware } from '../middleware/imageUploadMiddleware.js';
 
 const router = Router();
 
 router.use(authenticateUser, requireRoles('owner'));
+router.post('/grounds/images', uploadGroundImagesMiddleware, uploadGroundImages);
 router.get('/grounds', getMyGrounds);
 router.post('/grounds', createGround);
 router.patch('/grounds/:id', updateMyGround);
