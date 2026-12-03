@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import pool from '../config/db.js';
+import { isMissingReviewTable, reviewSchemaSetupMessage } from '../utils/reviewSchemaError.js';
 
 //Sabai available grounds herne
 export const getAllGrounds = async (req: Request, res: Response): Promise<any> => {
@@ -40,6 +41,9 @@ export const getAllGrounds = async (req: Request, res: Response): Promise<any> =
         return res.status(200).json({ grounds: result.rows });
     } catch (err) {
         console.error('Get All Grounds Error:', err);
+        if (isMissingReviewTable(err)) {
+            return res.status(503).json({ error: reviewSchemaSetupMessage });
+        }
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
@@ -78,6 +82,9 @@ export const getGroundById = async (req: Request, res: Response): Promise<any> =
         return res.status(200).json({ ground: result.rows[0] });
     } catch (err) {
         console.error('Get Ground By ID Error:', err);
+        if (isMissingReviewTable(err)) {
+            return res.status(503).json({ error: reviewSchemaSetupMessage });
+        }
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
