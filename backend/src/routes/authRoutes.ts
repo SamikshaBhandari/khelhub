@@ -2,7 +2,8 @@ import { Router } from 'express';
 import {
     register,
     login,
-    googleLogin,
+    logout,
+    refreshSession,
     verifyEmail,
     changePassword,
     resendVerificationCode,
@@ -18,7 +19,8 @@ router.post('/resend-verification', resendVerificationCode);
 router.post('/password-reset/request', requestPasswordReset);
 router.post('/password-reset/confirm', confirmPasswordReset);
 router.post('/login', login);
-router.post('/google', googleLogin);
+router.post('/refresh', refreshSession);
+router.post('/logout', logout);
 router.post('/change-password', authenticateUser, changePassword);
 
 
