@@ -1,13 +1,91 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { randomBytes, randomInt } from 'node:crypto';
-import { OAuth2Client, type TokenPayload } from 'google-auth-library';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import pool from '../config/db.js';
 import { sendEmail } from '../utils/sendEmail.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 
-const googleClient = new OAuth2Client();
+const refreshCookieName = 'khelhub_refresh';
+const accessTokenLifetime = '15m';
+const refreshSessionLifetimeMs = 400 * 24 * 60 * 60 * 1000;
+
+type SessionUser = {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+};
+
+const refreshCookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
+    path: '/api/auth',
+};
+
+const hashRefreshToken = (token: string): string =>
+    createHash('sha256').update(token).digest('hex');
+
+const getRefreshToken = (req: Request): string | null => {
+    const cookieHeader = req.headers.cookie;
+    if (!cookieHeader) return null;
+
+    const cookie = cookieHeader.split(';').map((part) => part.trim())
+        .find((part) => part.startsWith(`${refreshCookieName}=`));
+    if (!cookie) return null;
+    return cookie.slice(refreshCookieName.length + 1) || null;
+};
+
+const isTrustedFrontendOrigin = (req: Request): boolean => {
+    const origin = req.headers.origin;
+    if (!origin) return true;
+    const allowedOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
+    return allowedOrigins.includes(origin);
+};
+
+const clearRefreshCookie = (res: Response): void => {
+    res.clearCookie(refreshCookieName, refreshCookieOptions);
+};
+
+const getJwtSecret = (res: Response): string | null => {
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+        console.error('JWT_SECRET is not configured.');
+        res.status(500).json({ error: 'Authentication is not configured.' });
+        return null;
+    }
+    return jwtSecret;
+};
+
+const createAccessToken = (user: SessionUser, sessionId: number, jwtSecret: string): string =>
+    jwt.sign(
+        { id: user.id, email: user.email, role: user.role, sid: sessionId },
+        jwtSecret,
+        { expiresIn: accessTokenLifetime }
+    );
+
+const createAuthSession = async (
+    user: SessionUser,
+    jwtSecret: string
+): Promise<{ token: string; refreshToken: string }> => {
+    const refreshToken = randomBytes(48).toString('hex');
+    const expiresAt = new Date(Date.now() + refreshSessionLifetimeMs);
+    const result = await pool.query(
+        `INSERT INTO public.auth_sessions (user_id, refresh_token_hash, expires_at)
+         VALUES ($1, $2, $3)
+         RETURNING id`,
+        [user.id, hashRefreshToken(refreshToken), expiresAt]
+    );
+    const sessionId = Number(result.rows[0].id);
+    return {
+        token: createAccessToken(user, sessionId, jwtSecret),
+        refreshToken,
+    };
+};
 
 export const register = async (req: Request, res: Response): Promise<any> => {
     try {
@@ -191,17 +269,20 @@ export const login = async (req: Request, res: Response): Promise<any> => {
             return res.status(401).json({ error: 'Invalid email or password!' });
         }
 
-        const jwtSecret = process.env.JWT_SECRET;
-        if (!jwtSecret) {
-            console.error('JWT_SECRET is not configured.');
-            return res.status(500).json({ error: 'Authentication is not configured.' });
-        }
+        const jwtSecret = getJwtSecret(res);
+        if (!jwtSecret) return;
 
-        const token = jwt.sign(
-            { id: user.id, email: user.email, role: user.role },
-            jwtSecret,
-            { expiresIn: '1d' }
-        );
+        const sessionUser: SessionUser = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        };
+        const session = await createAuthSession(sessionUser, jwtSecret);
+        res.cookie(refreshCookieName, session.refreshToken, {
+            ...refreshCookieOptions,
+            maxAge: refreshSessionLifetimeMs,
+        });
 
         // Send login alert email
         try {
@@ -214,11 +295,19 @@ export const login = async (req: Request, res: Response): Promise<any> => {
             console.error('Login alert email failed:', emailError);
         }
 
-        const { password: _, verification_token: __, ...userWithoutPassword } = user;
         return res.status(200).json({
             message: 'Login successful!',
-            token,
-            user: userWithoutPassword,
+            token: session.token,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                address: user.address,
+                role: user.role,
+                is_verified: user.is_verified,
+                created_at: user.created_at,
+            },
         });
     } catch (err) {
         console.error('Login Error:', err);
@@ -226,103 +315,144 @@ export const login = async (req: Request, res: Response): Promise<any> => {
     }
 };
 
-export const googleLogin = async (req: Request, res: Response): Promise<any> => {
-    const clientId = process.env.GOOGLE_CLIENT_ID;
-    const { credential } = req.body ?? {};
-    if (!clientId) {
-        return res.status(503).json({ error: 'Google sign-in is not configured on the server.' });
-    }
-    if (typeof credential !== 'string' || !credential.trim()) {
-        return res.status(400).json({ error: 'A Google credential is required.' });
+export const refreshSession = async (req: Request, res: Response): Promise<any> => {
+    if (!isTrustedFrontendOrigin(req)) {
+        return res.status(403).json({ error: 'This origin cannot refresh your session.' });
     }
 
-    let payload: TokenPayload | null | undefined;
+    const refreshToken = getRefreshToken(req);
+    const jwtSecret = getJwtSecret(res);
+    if (!jwtSecret) return;
+
+    if (!refreshToken) {
+        const authorization = req.headers.authorization;
+        if (!authorization?.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Session expired. Please sign in again.' });
+        }
+
+        try {
+            const decoded = jwt.verify(authorization.slice('Bearer '.length).trim(), jwtSecret);
+            if (
+                typeof decoded !== 'object' ||
+                decoded === null ||
+                'sid' in decoded ||
+                typeof decoded.id !== 'number' ||
+                typeof decoded.email !== 'string'
+            ) {
+                return res.status(401).json({ error: 'Session expired. Please sign in again.' });
+            }
+
+            const existingUser = await pool.query(
+                `SELECT id, name, email, role
+                 FROM public.users
+                 WHERE id = $1
+                   AND LOWER(email) = LOWER($2)
+                   AND is_verified = TRUE`,
+                [decoded.id, decoded.email]
+            );
+            if (existingUser.rows.length === 0) {
+                return res.status(401).json({ error: 'Session expired. Please sign in again.' });
+            }
+
+            const user: SessionUser = existingUser.rows[0];
+            const session = await createAuthSession(user, jwtSecret);
+            res.cookie(refreshCookieName, session.refreshToken, {
+                ...refreshCookieOptions,
+                maxAge: refreshSessionLifetimeMs,
+            });
+            return res.status(200).json({ token: session.token, user });
+        } catch (error) {
+            if (error instanceof jwt.JsonWebTokenError || error instanceof jwt.TokenExpiredError) {
+                clearRefreshCookie(res);
+                return res.status(401).json({ error: 'Session expired. Please sign in again.' });
+            }
+            console.error('Legacy Session Upgrade Error:', error);
+            return res.status(500).json({ error: 'We could not renew your session. Please try again.' });
+        }
+    }
+
+    let client;
     try {
-        const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: clientId });
-        payload = ticket.getPayload();
-    } catch (error) {
-        console.error('Google Credential Verification Error:', error);
-        return res.status(401).json({ error: 'Google sign-in could not verify this account.' });
-    }
-    if (
-        !payload ||
-        payload.email_verified !== true ||
-        typeof payload.email !== 'string' ||
-        typeof payload.sub !== 'string' ||
-        !payload.sub
-    ) {
-        return res.status(401).json({ error: 'Google could not verify this account.' });
-    }
-
-    const jwtSecret = process.env.JWT_SECRET;
-    if (!jwtSecret) {
-        console.error('JWT_SECRET is not configured.');
-        return res.status(500).json({ error: 'Authentication is not configured.' });
-    }
-
-    try {
-        const email = payload.email.trim().toLowerCase();
-        const existingUser = await pool.query(
-            `SELECT id, name, email, role, is_verified, google_sub
-             FROM users
-             WHERE LOWER(email) = $1`,
-            [email]
+        client = await pool.connect();
+        await client.query('BEGIN');
+        const result = await client.query(
+            `SELECT s.id AS session_id, u.id, u.name, u.email, u.role
+             FROM public.auth_sessions s
+             JOIN public.users u ON u.id = s.user_id
+             WHERE s.refresh_token_hash = $1
+               AND s.expires_at > CURRENT_TIMESTAMP
+               AND u.is_verified = TRUE
+             FOR UPDATE OF s`,
+            [hashRefreshToken(refreshToken)]
         );
+        if (result.rows.length === 0) {
+            await client.query(
+                'DELETE FROM public.auth_sessions WHERE refresh_token_hash = $1',
+                [hashRefreshToken(refreshToken)]
+            );
+            await client.query('COMMIT');
+            clearRefreshCookie(res);
+            return res.status(401).json({ error: 'Session expired. Please sign in again.' });
+        }
 
-        let user: {
-            id: number;
-            name: string;
-            email: string;
-            role: string;
-            is_verified: boolean;
+        const row = result.rows[0];
+        const user: SessionUser = {
+            id: row.id,
+            name: row.name,
+            email: row.email,
+            role: row.role,
         };
-        if (existingUser.rows.length > 0) {
-            const existing = existingUser.rows[0];
-            if (existing.google_sub && existing.google_sub !== payload.sub) {
-                return res.status(409).json({ error: 'This email is already linked to a different Google account.' });
-            }
-            const linkedUser = await pool.query(
-                `UPDATE users
-                 SET google_sub = $1,
-                     is_verified = TRUE,
-                     verification_token = NULL,
-                     verification_expires_at = NULL,
-                     verification_sent_at = NULL
-                 WHERE id = $2
-                   AND (google_sub IS NULL OR google_sub = $1)
-                 RETURNING id, name, email, role, is_verified`,
-                [payload.sub, existing.id]
-            );
-            if (linkedUser.rows.length === 0) {
-                return res.status(409).json({ error: 'This Google account could not be linked to the existing profile.' });
-            }
-            user = linkedUser.rows[0];
-        } else {
-            const name = typeof payload.name === 'string' && payload.name.trim()
-                ? payload.name.trim()
-                : email.split('@')[0];
-            const placeholderPassword = await bcrypt.hash(randomBytes(32).toString('hex'), 10);
-            const createdUser = await pool.query(
-                `INSERT INTO users (name, email, password, role, is_verified, google_sub)
-                 VALUES ($1, $2, $3, 'user', TRUE, $4)
-                 RETURNING id, name, email, role, is_verified`,
-                [name, email, placeholderPassword, payload.sub]
-            );
-            user = createdUser.rows[0];
-        }
-
-        const token = jwt.sign(
-            { id: user.id, email: user.email, role: user.role },
-            jwtSecret,
-            { expiresIn: '1d' }
+        await client.query(
+            `UPDATE public.auth_sessions
+             SET expires_at = CURRENT_TIMESTAMP + INTERVAL '400 days'
+             WHERE id = $1`,
+            [row.session_id]
         );
-        return res.status(200).json({ message: 'Google sign-in successful.', token, user });
-    } catch (error: unknown) {
-        if (error instanceof Error && 'code' in error && error.code === '23505') {
-            return res.status(409).json({ error: 'This Google account is already linked to another profile.' });
+        await client.query('COMMIT');
+
+        res.cookie(refreshCookieName, refreshToken, {
+            ...refreshCookieOptions,
+            maxAge: refreshSessionLifetimeMs,
+        });
+        return res.status(200).json({
+            token: createAccessToken(user, Number(row.session_id), jwtSecret),
+            user,
+        });
+    } catch (error) {
+        if (client) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('Refresh Session Rollback Error:', rollbackError);
+            }
         }
-        console.error('Google Sign-in Error:', error);
-        return res.status(500).json({ error: 'Google sign-in could not complete. Please try again.' });
+        console.error('Refresh Session Error:', error);
+        return res.status(500).json({ error: 'We could not renew your session. Please try again.' });
+    } finally {
+        client?.release();
+    }
+};
+
+export const logout = async (req: Request, res: Response): Promise<any> => {
+    if (!isTrustedFrontendOrigin(req)) {
+        return res.status(403).json({ error: 'This origin cannot sign out your session.' });
+    }
+
+    clearRefreshCookie(res);
+    const refreshToken = getRefreshToken(req);
+    if (!refreshToken) {
+        return res.status(200).json({ message: 'Signed out successfully.' });
+    }
+
+    try {
+        await pool.query(
+            'DELETE FROM public.auth_sessions WHERE refresh_token_hash = $1',
+            [hashRefreshToken(refreshToken)]
+        );
+        return res.status(200).json({ message: 'Signed out successfully.' });
+    } catch (error) {
+        console.error('Logout Error:', error);
+        return res.status(500).json({ error: 'The session could not be revoked on the server.' });
     }
 };
 
@@ -365,17 +495,23 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<a
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
         await pool.query(
-            `UPDATE users
-             SET password = $1,
-                 password_reset_token = NULL,
-                 password_reset_expires_at = NULL,
-                 password_reset_sent_at = NULL,
-                 password_reset_attempts = 0
-             WHERE id = $2`,
-            [hashedPassword, userId]
+            `WITH changed_user AS (
+                UPDATE users
+                SET password = $1,
+                    password_reset_token = NULL,
+                    password_reset_expires_at = NULL,
+                    password_reset_sent_at = NULL,
+                    password_reset_attempts = 0
+                WHERE id = $2
+                RETURNING id
+             )
+             DELETE FROM public.auth_sessions
+             WHERE user_id IN (SELECT id FROM changed_user)
+               AND ($3::bigint IS NULL OR id <> $3::bigint)`,
+            [hashedPassword, userId, req.user?.sid ?? null]
         );
 
-        return res.status(200).json({ message: 'Password changed successfully. Please log in again.' });
+        return res.status(200).json({ message: 'Password changed successfully. Other active sessions have been signed out.' });
     } catch (error) {
         console.error('Change Password Error:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
@@ -505,22 +641,31 @@ export const confirmPasswordReset = async (req: Request, res: Response): Promise
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
         const updated = await pool.query(
-            `UPDATE users
-             SET password = $1,
-                 password_reset_token = NULL,
-                 password_reset_expires_at = NULL,
-                 password_reset_sent_at = NULL,
-                 password_reset_attempts = 0
-             WHERE id = $2
-               AND password_reset_expires_at > CURRENT_TIMESTAMP
-               AND password_reset_attempts < 5
-             RETURNING id`,
+            `WITH reset_user AS (
+                UPDATE users
+                SET password = $1,
+                    password_reset_token = NULL,
+                    password_reset_expires_at = NULL,
+                    password_reset_sent_at = NULL,
+                    password_reset_attempts = 0
+                WHERE id = $2
+                  AND password_reset_expires_at > CURRENT_TIMESTAMP
+                  AND password_reset_attempts < 5
+                RETURNING id
+             ),
+             revoked_sessions AS (
+                DELETE FROM public.auth_sessions
+                WHERE user_id IN (SELECT id FROM reset_user)
+                RETURNING id
+             )
+             SELECT id FROM reset_user`,
             [hashedPassword, user.id]
         );
         if (updated.rows.length === 0) {
             return res.status(400).json({ error: 'The reset code is invalid or expired. Request a new code.' });
         }
 
+        clearRefreshCookie(res);
         return res.status(200).json({ message: 'Password reset successfully. You can now sign in.' });
     } catch (error) {
         console.error('Confirm Password Reset Error:', error);
