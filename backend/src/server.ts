@@ -14,9 +14,18 @@ dotenv.config();
 
 const app = express();
 const uploadsDirectory = path.resolve(__dirname, '../uploads');
+const allowedOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+    origin: (origin, callback) => {
+        callback(null, !origin || allowedOrigins.includes(origin));
+    },
+    credentials: true,
+}));
 app.use(express.json());
 app.use('/uploads', express.static(uploadsDirectory, {
     dotfiles: 'deny',
