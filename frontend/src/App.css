@@ -82,6 +82,7 @@
   color: #174e38;
   background: #fff;
   box-shadow: 0 1px 3px #153d2a14;
+  text-decoration: none;
 }
 
 .profile-chip {
@@ -156,7 +157,6 @@
 
 .button:focus-visible,
 .slot-button:focus-visible,
-.modal-close:focus-visible,
 .nav-link:focus-visible,
 .profile-chip:focus-visible,
 .card-book-link:focus-visible {
@@ -962,43 +962,90 @@ h3 {
   background: #fff4f1;
 }
 
-.modal-backdrop {
-  position: fixed;
-  z-index: 10;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  overflow: auto;
-  padding: 24px;
-  background: #101a14a8;
-  backdrop-filter: blur(4px);
-}
-
-.detail-modal,
+.detail-page-card,
 .login-modal,
 .bookings-modal {
   width: min(760px, 100%);
-  max-height: min(90vh, 900px);
   position: relative;
   overflow: auto;
   border-radius: 8px;
   background: #fff;
-  box-shadow: 0 30px 90px #07110a55;
 }
 
-.modal-close {
-  width: 35px;
-  height: 35px;
-  position: absolute;
-  z-index: 2;
-  top: 13px;
-  right: 13px;
-  border: 1px solid #ffffffa8;
-  border-radius: 50%;
-  color: #fff;
-  background: #12241d8c;
-  font-size: 23px;
-  line-height: 1;
+.standalone-shell {
+  max-width: none;
+  padding: 0;
+}
+
+.app-shell.standalone-shell {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.standalone-page {
+  min-height: 100vh;
+  padding: 48px 24px 70px;
+  background: #f5f8f6;
+}
+
+.auth-page {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.auth-page-card {
+  width: min(540px, 100%);
+  max-height: none;
+  overflow: visible;
+  border: 1px solid #e4ebe7;
+  border-radius: 10px;
+  padding: 34px;
+  box-shadow: 0 12px 35px #173b2c0d;
+}
+
+.account-page {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.account-page-card {
+  width: min(900px, 100%);
+  max-height: none;
+  overflow: visible;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 35px #173b2c0d;
+}
+
+.ground-detail-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 30px 0 54px;
+}
+
+.detail-page-card {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 26px #173b2c0a;
+}
+
+.page-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 17px;
+  border: 0;
+  padding: 7px 0;
+  color: #536b5e;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.page-back-link:hover {
+  color: var(--green);
 }
 
 .detail-banner {
@@ -1292,15 +1339,8 @@ h3 {
 }
 
 .login-modal {
-  width: min(420px, 100%);
+  width: min(540px, 100%);
   padding: 33px;
-}
-
-.login-modal .modal-close,
-.bookings-modal .modal-close {
-  border-color: var(--line);
-  color: #617067;
-  background: #fff;
 }
 
 .login-modal h2,
@@ -1352,7 +1392,7 @@ h3 {
 }
 
 .bookings-modal {
-  width: min(680px, 100%);
+  width: min(900px, 100%);
   padding: 32px;
 }
 
@@ -1568,14 +1608,14 @@ h3 {
 }
 
 .auth-modal {
-  width: min(440px, 100%);
-  max-height: calc(100vh - 48px);
-  overflow: auto;
+  width: min(540px, 100%);
+  max-height: none;
+  overflow: visible;
   border: 1px solid #e4ebe7;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 27px 30px 25px;
-  background: #f9fbfa;
-  box-shadow: 0 30px 90px #071c1650;
+  background: #fff;
+  box-shadow: 0 12px 35px #173b2c0d;
 }
 
 .auth-modal .login-form {
@@ -1621,17 +1661,6 @@ h3 {
 .auth-heading .login-subtitle {
   margin: 0;
   line-height: 1.55;
-}
-
-.auth-modal .modal-close {
-  top: 16px;
-  right: 16px;
-  width: 30px;
-  height: 30px;
-  border-color: #e0e9e4;
-  color: #63756e;
-  background: #fff;
-  font-size: 20px;
 }
 
 .role-picker {
@@ -1761,6 +1790,11 @@ h3 {
   background: #087c52;
 }
 
+.resend-code-button,
+.forgot-password-button {
+  justify-self: center;
+}
+
 .auth-modal .auth-switch {
   margin-top: 17px;
   font-size: 10px;
@@ -1821,9 +1855,12 @@ h3 {
 }
 
 .text-button:hover,
-.nav-link:hover,
 .cancel-link:hover {
   text-decoration: underline;
+}
+
+.nav-link:hover {
+  text-decoration: none;
 }
 
 .account-sections {
@@ -1930,6 +1967,121 @@ h3 {
   border-radius: 7px;
   padding: 25px;
   background: #fff;
+}
+
+.dashboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dashboard-tab {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+  border-radius: 5px 5px 0 0;
+  padding: 0 13px;
+  color: #64736a;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dashboard-tab.is-selected {
+  border-color: var(--line);
+  border-bottom-color: #fff;
+  color: var(--green);
+  background: #fff;
+}
+
+.dashboard-tab span {
+  min-width: 18px;
+  border-radius: 10px;
+  padding: 2px 5px;
+  color: #54705e;
+  background: #eef4ed;
+  font-size: 9px;
+  text-align: center;
+}
+
+.review-record-list {
+  display: grid;
+  gap: 11px;
+}
+
+.review-record-card {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 15px;
+}
+
+.review-record-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review-record-heading h3,
+.review-invite h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.review-record-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.review-record-comment {
+  margin: 12px 0;
+  color: #64736a;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.review-invite {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.review-invite .eyebrow {
+  margin-bottom: 5px;
+}
+
+.review-invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 12px;
+}
+
+.review-invite-row > span {
+  display: grid;
+  gap: 4px;
+}
+
+.review-invite-row b {
+  font-size: 11px;
+}
+
+.review-invite-row small {
+  color: var(--muted);
+  font-size: 9px;
 }
 
 .admin-tabs {
@@ -2402,7 +2554,7 @@ h3 {
     padding: 27px 21px;
   }
 
-  .auth-modal {
+  .auth-page-card {
     padding: 23px 20px;
   }
 
@@ -2439,6 +2591,11 @@ h3 {
   .ground-form {
     grid-template-columns: 1fr;
     gap: 15px;
+  }
+
+  .review-invite-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .wide-field,
@@ -2505,15 +2662,11 @@ h3 {
     padding-left: 14px;
   }
 
-  .modal-backdrop {
-    padding: 12px;
-  }
-
   .login-modal {
     padding: 24px 17px;
   }
 
-  .auth-modal {
+  .auth-page-card {
     padding: 20px 16px;
   }
 
