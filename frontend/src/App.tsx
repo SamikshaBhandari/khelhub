@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccountDialog } from './features/account/AccountDialog';
 import { AdminDashboard } from './features/admin/AdminDashboard';
 import { AuthDialog } from './features/auth/AuthDialog';
@@ -7,6 +7,7 @@ import { OwnerDashboard } from './features/owner/OwnerDashboard';
 import { PlayerAccountDashboard } from './features/player/PlayerAccountDashboard';
 import { PlayerDashboard } from './features/player/PlayerDashboard';
 import { SiteFooter } from './shared/SiteFooter';
+import { apiRequest } from './api';
 import type { User } from './api';
 import './App.css';
 
@@ -57,21 +58,26 @@ function App() {
   const [user, setUser] = useState<User | null>(getSavedUser);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authNotice, setAuthNotice] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
   const [activeView, setActiveView] = useState<AppView>(() => getDashboardView(user?.role ?? null));
+  const handledSessionExpiry = useRef(false);
 
   const openAuth = (mode: 'login' | 'register') => {
     setAuthMode(mode);
+    setAuthNotice('');
     setAuthOpen(true);
   };
 
   const handleLogin = (nextToken: string, nextUser: User) => {
+    handledSessionExpiry.current = false;
     localStorage.setItem('khelhub_token', nextToken);
     localStorage.setItem('khelhub_user', JSON.stringify(nextUser));
     setToken(nextToken);
     setUser(nextUser);
     setActiveView(getDashboardView(nextUser.role));
     setAuthOpen(false);
+    setAuthNotice('');
   };
 
   const updateUser = (nextUser: User) => {
@@ -79,19 +85,59 @@ function App() {
     setUser(nextUser);
   };
 
-  const logout = () => {
-    localStorage.removeItem('khelhub_token');
-    localStorage.removeItem('khelhub_user');
-    setToken('');
-    setUser(null);
-    setActiveView('home');
-    setAccountOpen(false);
+  const logout = async () => {
+    try {
+      await apiRequest<{ message: string }>('/auth/logout', { method: 'POST' });
+    } catch (error) {
+      console.error('Could not revoke the server session during sign-out:', error);
+    } finally {
+      localStorage.removeItem('khelhub_token');
+      localStorage.removeItem('khelhub_user');
+      setToken('');
+      setUser(null);
+      setActiveView('home');
+      setAccountOpen(false);
+      setAuthNotice('');
+      handledSessionExpiry.current = false;
+    }
   };
+
+  useEffect(() => {
+    const handleSessionRefreshed = (event: Event) => {
+      const session = (event as CustomEvent<{ token: string; user: User }>).detail;
+      if (!session) return;
+      setToken(session.token);
+      setUser(session.user);
+      setActiveView(getDashboardView(session.user.role));
+    };
+
+    const handleSessionExpired = () => {
+      if (!localStorage.getItem('khelhub_token') || handledSessionExpiry.current) return;
+      handledSessionExpiry.current = true;
+      localStorage.removeItem('khelhub_token');
+      localStorage.removeItem('khelhub_user');
+      setToken('');
+      setUser(null);
+      setActiveView('home');
+      setAccountOpen(false);
+      setAuthMode('login');
+      setAuthNotice('Your session expired. Please sign in again to continue.');
+      setAuthOpen(true);
+    };
+
+    window.addEventListener('khelhub:session-refreshed', handleSessionRefreshed);
+    window.addEventListener('khelhub:session-expired', handleSessionExpired);
+    return () => {
+      window.removeEventListener('khelhub:session-refreshed', handleSessionRefreshed);
+      window.removeEventListener('khelhub:session-expired', handleSessionExpired);
+    };
+  }, []);
 
   const isOwner = user?.role === 'owner';
   const isAdmin = user?.role === 'admin';
   const isOwnerPending = user?.role === 'owner_pending';
   const canUsePlayerDashboard = user?.role === 'user';
+  const isStandaloneView = authOpen || accountOpen;
   const content = activeView === 'owner-dashboard' && isOwner
     ? <OwnerDashboard token={token} />
     : activeView === 'admin-dashboard' && isAdmin
@@ -109,8 +155,8 @@ function App() {
         );
 
   return (
-    <div className="app-shell" id="top">
-      <header className="topbar">
+    <div className={`app-shell ${isStandaloneView ? 'standalone-shell' : ''}`} id="top">
+      {!isStandaloneView && <header className="topbar">
         <a className="brand" href="#" aria-label="KhelHub home">
           <span className="brand-mark">K</span>
           <span>Khel<span>Hub</span></span>
@@ -172,7 +218,7 @@ function App() {
                   <small>{getRoleLabel(user.role)}</small>
                 </span>
               </button>
-              <button className="button button-outline button-small" onClick={logout}>Sign out</button>
+              <button className="button button-outline button-small" onClick={() => void logout()}>Sign out</button>
             </div>
           )}
           {!user && (
@@ -182,27 +228,16 @@ function App() {
             </div>
           )}
         </div>
-      </header>
-
-      {content}
-      <SiteFooter
-        role={
-          activeView === 'owner-dashboard'
-            ? 'owner'
-            : activeView === 'admin-dashboard'
-              ? 'admin'
-              : activeView === 'player-dashboard'
-                ? 'player-dashboard'
-                : activeView === 'owner-pending-dashboard'
-                  ? 'owner-pending-dashboard'
-                : null
-        }
-      />
+      </header>}
 
       {authOpen && (
         <AuthDialog
           initialMode={authMode}
-          onClose={() => setAuthOpen(false)}
+          initialNotice={authNotice}
+          onClose={() => {
+            setAuthOpen(false);
+            setAuthNotice('');
+          }}
           onLoggedIn={handleLogin}
         />
       )}
@@ -214,6 +249,22 @@ function App() {
           onUserUpdated={updateUser}
         />
       )}
+      <div hidden={isStandaloneView}>
+        {content}
+        <SiteFooter
+          role={
+            activeView === 'owner-dashboard'
+              ? 'owner'
+              : activeView === 'admin-dashboard'
+                ? 'admin'
+                : activeView === 'player-dashboard'
+                  ? 'player-dashboard'
+                  : activeView === 'owner-pending-dashboard'
+                    ? 'owner-pending-dashboard'
+                    : null
+          }
+        />
+      </div>
     </div>
   );
 }
