@@ -136,19 +136,84 @@ type ApiErrorBody = {
   message?: string;
 };
 
+type RefreshedSession = {
+  token: string;
+  user: User;
+};
+
+let refreshRequest: Promise<RefreshedSession | null> | null = null;
+
+function refreshSession(): Promise<RefreshedSession | null> {
+  if (!refreshRequest) {
+    const headers = new Headers();
+    const currentToken = localStorage.getItem('khelhub_token');
+    if (currentToken) headers.set('Authorization', `Bearer ${currentToken}`);
+    refreshRequest = fetch(`${apiBaseUrl}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+      headers,
+    })
+      .then(async (response) => {
+        if (response.status === 401) return null;
+        const body: unknown = await response.json().catch(() => null);
+        if (!response.ok) {
+          const errorBody = body as ApiErrorBody | null;
+          throw new Error(errorBody?.error ?? 'We could not renew your session.');
+        }
+        if (
+          typeof body !== 'object' ||
+          body === null ||
+          !('token' in body) ||
+          typeof body.token !== 'string' ||
+          !('user' in body)
+        ) {
+          throw new Error('The session renewal response was invalid.');
+        }
+        const session = body as RefreshedSession;
+        localStorage.setItem('khelhub_token', session.token);
+        localStorage.setItem('khelhub_user', JSON.stringify(session.user));
+        window.dispatchEvent(new CustomEvent<RefreshedSession>('khelhub:session-refreshed', {
+          detail: session,
+        }));
+        return session;
+      })
+      .finally(() => {
+        refreshRequest = null;
+      });
+  }
+  return refreshRequest;
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(options.headers);
-  if (options.body && !headers.has('Content-Type')) {
+  if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const sendRequest = () => fetch(`${apiBaseUrl}${path}`, {
     ...options,
+    credentials: 'include',
     headers,
   });
+
+  let response = await sendRequest();
+  if (
+    response.status === 401 &&
+    headers.has('Authorization') &&
+    path !== '/auth/refresh'
+  ) {
+    const refreshedSession = await refreshSession();
+    if (refreshedSession) {
+      headers.set('Authorization', `Bearer ${refreshedSession.token}`);
+      response = await sendRequest();
+    }
+    if (!refreshedSession || response.status === 401) {
+      window.dispatchEvent(new Event('khelhub:session-expired'));
+    }
+  }
 
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
@@ -161,6 +226,12 @@ export async function apiRequest<T>(
 
 export function authHeaders(token: string): HeadersInit {
   return { Authorization: `Bearer ${token}` };
+}
+
+export function assetUrl(value: string): string {
+  if (/^https?:\/\//i.test(value)) return value;
+  const apiOrigin = new URL(apiBaseUrl, window.location.origin).origin;
+  return new URL(value, apiOrigin).toString();
 }
 
 export function localDateString(date: Date): string {
