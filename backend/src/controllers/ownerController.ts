@@ -343,12 +343,23 @@ export const getMyGroundBookings = async (req: AuthRequest, res: Response): Prom
             `SELECT b.id, b.user_id, u.name AS player_name, u.phone AS player_phone,
                     b.ground_id, g.name AS ground_name, b.booking_date::text AS booking_date,
                     b.start_time, b.end_time, b.booking_status, b.payment_method,
-                    b.payment_status, b.price_at_booking, b.rules_at_booking, b.created_at
+                    b.payment_status, b.price_at_booking, b.rules_at_booking, b.created_at,
+                    (
+                        b.booking_status = 'pending'
+                        AND (
+                            b.booking_date > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                            OR (
+                                b.booking_date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                                AND b.start_time > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::time
+                            )
+                        )
+                    ) AS can_confirm
              FROM bookings b
              JOIN grounds g ON g.id = b.ground_id
              JOIN users u ON u.id = b.user_id
              WHERE g.owner_id = $1
-             ORDER BY b.booking_date DESC, b.start_time DESC`,
+             ORDER BY CASE WHEN b.booking_status = 'pending' THEN 0 ELSE 1 END,
+                      b.booking_date DESC, b.start_time DESC`,
             [userId]
         );
         return res.status(200).json({ bookings: result.rows });
