@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   apiRequest,
   authHeaders,
@@ -30,6 +30,8 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [grounds, setGrounds] = useState<AdminGround[]>([]);
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const [userForm, setUserForm] = useState({ name: '', phone: '', address: '' });
   const [busyId, setBusyId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -102,6 +104,66 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 
   const cancelBooking = (booking: AdminBooking) =>
     updateRecord(booking.id, `/admin/bookings/${booking.id}/cancel`);
+
+  const editUser = (user: AdminUser) => {
+    setEditingUser(user);
+    setUserForm({
+      name: user.name,
+      phone: user.phone ?? '',
+      address: user.address ?? '',
+    });
+    setError('');
+    setNotice('');
+  };
+
+  const saveUser = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingUser) return;
+    setBusyId(editingUser.id);
+    setError('');
+    setNotice('');
+    try {
+      const result = await apiRequest<{ message: string }>(`/admin/users/${editingUser.id}`, {
+        method: 'PATCH',
+        headers: authHeaders(token),
+        body: JSON.stringify({
+          name: userForm.name,
+          phone: userForm.phone || null,
+          address: userForm.address || null,
+        }),
+      });
+      setNotice(result.message);
+      setEditingUser(null);
+      await loadData();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'We could not update this user.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const removeUser = async (user: AdminUser) => {
+    if (user.role === 'admin' || !window.confirm(
+      `Delete ${user.name}'s account? Accounts with ground or booking history cannot be deleted.`,
+    )) return;
+
+    setBusyId(user.id);
+    setError('');
+    setNotice('');
+    try {
+      const result = await apiRequest<{ message: string }>(`/admin/users/${user.id}`, {
+        method: 'DELETE',
+        headers: authHeaders(token),
+      });
+      setNotice(result.message);
+      if (editingUser?.id === user.id) setEditingUser(null);
+      await loadData();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'We could not delete this account.');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const visibleRequests = requests;
 
@@ -184,7 +246,7 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
             ) : (
               <div className="table-scroll">
                 <table className="data-table">
-                  <thead><tr><th>User</th><th>Role</th><th>Verified</th><th>Joined</th></tr></thead>
+                  <thead><tr><th>User</th><th>Role</th><th>Verified</th><th>Joined</th><th>Actions</th></tr></thead>
                   <tbody>
                     {users.map((user) => (
                       <tr key={user.id}>
@@ -200,11 +262,37 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
                         </span></td>
                         <td>{user.is_verified ? 'Yes' : 'No'}</td>
                         <td>{new Date(user.created_at).toLocaleDateString()}</td>
+                        <td>
+                          <div className="table-actions">
+                            <button className="text-button" disabled={busyId === user.id || user.role === 'admin'} onClick={() => editUser(user)}>
+                              Edit
+                            </button>
+                            <button className="cancel-link" disabled={busyId === user.id || user.role === 'admin'} onClick={() => void removeUser(user)}>
+                              Delete
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+            )}
+            {editingUser && (
+              <form className="ground-form admin-user-editor" onSubmit={(event) => void saveUser(event)}>
+                <div className="panel-heading wide-field">
+                  <div><p className="eyebrow">EDIT ACCOUNT</p><h3>{editingUser.email}</h3></div>
+                  <button type="button" className="text-button" onClick={() => setEditingUser(null)}>Cancel</button>
+                </div>
+                <label>Name<input required value={userForm.name} onChange={(event) => setUserForm((current) => ({ ...current, name: event.target.value }))} /></label>
+                <label>Phone<input value={userForm.phone} onChange={(event) => setUserForm((current) => ({ ...current, phone: event.target.value }))} /></label>
+                <label className="wide-field">Address<textarea rows={2} value={userForm.address} onChange={(event) => setUserForm((current) => ({ ...current, address: event.target.value }))} /></label>
+                <div className="wide-field form-actions">
+                  <button className="button button-primary" disabled={busyId === editingUser.id}>
+                    {busyId === editingUser.id ? 'Saving…' : 'Save user'}
+                  </button>
+                </div>
+              </form>
             )}
           </section>
         ) : tab === 'grounds' ? (
