@@ -62,6 +62,7 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [busyGroundId, setBusyGroundId] = useState<number | null>(null);
+  const [busyBookingId, setBusyBookingId] = useState<number | null>(null);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -202,13 +203,16 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
     }
   };
 
-  const updateBooking = async (bookingId: number, action: 'cancel' | 'paid') => {
+  const updateBooking = async (bookingId: number, action: 'confirm' | 'cancel' | 'paid') => {
+    setBusyBookingId(bookingId);
     setError('');
     setNotice('');
     try {
-      const endpoint = action === 'cancel'
-        ? `/owner/bookings/${bookingId}/cancel`
-        : `/owner/bookings/${bookingId}/payment`;
+      const endpoint = action === 'confirm'
+        ? `/owner/bookings/${bookingId}/confirm`
+        : action === 'cancel'
+          ? `/owner/bookings/${bookingId}/cancel`
+          : `/owner/bookings/${bookingId}/payment`;
       const result = await apiRequest<{ message: string }>(endpoint, {
         method: 'PATCH',
         headers: authHeaders(token),
@@ -217,6 +221,8 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
       await loadDashboard();
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'We could not update this booking.');
+    } finally {
+      setBusyBookingId(null);
     }
   };
 
@@ -353,11 +359,26 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
                         <td><span className="status-tag status-payment">{booking.payment_method} · {booking.payment_status}</span><small>Rs. {Number(booking.price_at_booking).toLocaleString()}</small></td>
                         <td>
                           <div className="table-actions">
+                            {booking.can_confirm && (
+                              <button
+                                className="text-button"
+                                disabled={busyBookingId === booking.id}
+                                onClick={() => void updateBooking(booking.id, 'confirm')}
+                              >
+                                {busyBookingId === booking.id ? 'Updating…' : 'Confirm booking'}
+                              </button>
+                            )}
                             {booking.booking_status === 'confirmed' && booking.payment_method === 'on_site' && booking.payment_status !== 'paid' && (
-                              <button className="text-button" onClick={() => void updateBooking(booking.id, 'paid')}>Mark paid</button>
+                              <button className="text-button" disabled={busyBookingId === booking.id} onClick={() => void updateBooking(booking.id, 'paid')}>Mark paid</button>
                             )}
                             {booking.booking_status !== 'cancelled' && booking.payment_status !== 'paid' && (
-                              <button className="cancel-link" onClick={() => void updateBooking(booking.id, 'cancel')}>Cancel</button>
+                              <button
+                                className="cancel-link"
+                                disabled={busyBookingId === booking.id}
+                                onClick={() => void updateBooking(booking.id, 'cancel')}
+                              >
+                                {booking.booking_status === 'pending' ? 'Reject request' : 'Cancel'}
+                              </button>
                             )}
                           </div>
                         </td>
