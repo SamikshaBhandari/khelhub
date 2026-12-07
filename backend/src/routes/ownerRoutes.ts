@@ -8,6 +8,7 @@ import {
 } from '../controllers/ownerController.js';
 import {
     cancelGroundBooking,
+    confirmGroundBooking,
     markGroundBookingPaid,
 } from '../controllers/bookingController.js';
 import { authenticateUser } from '../middleware/authMiddleware.js';
@@ -22,6 +23,7 @@ router.get('/grounds', getMyGrounds);
 router.post('/grounds', createGround);
 router.patch('/grounds/:id', updateMyGround);
 router.get('/bookings', getMyGroundBookings);
+router.patch('/bookings/:id/confirm', confirmGroundBooking);
 router.patch('/bookings/:id/cancel', cancelGroundBooking);
 router.patch('/bookings/:id/payment', markGroundBookingPaid);
 
