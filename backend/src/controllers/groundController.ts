@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import pool from '../config/db.js';
 import { isMissingReviewTable, reviewSchemaSetupMessage } from '../utils/reviewSchemaError.js';
 
-//Sabai available grounds herne
+// Public ground catalogue; hidden grounds remain visible with their availability status.
 export const getAllGrounds = async (req: Request, res: Response): Promise<any> => {
     try {
         // URL bata ?sport_type=Futsal ya ?search=Itahari jasto query parameters linchha
@@ -17,7 +17,7 @@ export const getAllGrounds = async (req: Request, res: Response): Promise<any> =
                          JOIN public.bookings b ON b.id = r.booking_id
                          WHERE b.ground_id = g.id
                      ) ratings ON TRUE
-                     WHERE g.is_available = TRUE`;
+                     WHERE TRUE`;
         const values: any[] = [];
         let paramIndex = 1;
 
