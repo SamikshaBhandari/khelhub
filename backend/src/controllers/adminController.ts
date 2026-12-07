@@ -22,6 +22,99 @@ export const getUsers = async (_req: AuthRequest, res: Response): Promise<any> =
     }
 };
 
+export const updateUser = async (req: AuthRequest, res: Response): Promise<any> => {
+    const userId = isValidId(req.params.id);
+    if (!userId) {
+        return res.status(400).json({ error: 'Invalid user ID.' });
+    }
+    if (typeof req.body !== 'object' || req.body === null || Array.isArray(req.body)) {
+        return res.status(400).json({ error: 'A JSON object with user fields is required.' });
+    }
+
+    const fields: Array<{ column: 'name' | 'phone' | 'address'; value: string | null }> = [];
+    if (Object.prototype.hasOwnProperty.call(req.body, 'name')) {
+        if (typeof req.body.name !== 'string' || !req.body.name.trim()) {
+            return res.status(400).json({ error: 'Name must be a non-empty string.' });
+        }
+        fields.push({ column: 'name', value: req.body.name.trim() });
+    }
+    for (const column of ['phone', 'address'] as const) {
+        if (!Object.prototype.hasOwnProperty.call(req.body, column)) continue;
+        const value = req.body[column];
+        if (value !== null && typeof value !== 'string') {
+            return res.status(400).json({ error: `${column} must be a string or null.` });
+        }
+        fields.push({ column, value });
+    }
+    if (fields.length === 0) {
+        return res.status(400).json({ error: 'Provide name, phone, or address to update.' });
+    }
+
+    try {
+        const values: Array<string | null | number> = fields.map((field) => field.value);
+        const setClauses = fields.map((field, index) => `${field.column} = $${index + 1}`);
+        values.push(userId);
+        const result = await pool.query(
+            `UPDATE users
+             SET ${setClauses.join(', ')}
+             WHERE id = $${values.length}
+               AND role <> 'admin'
+             RETURNING id, name, email, phone, address, role, is_verified, created_at`,
+            values
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found or administrator accounts cannot be edited here.' });
+        }
+        return res.status(200).json({ message: 'User details updated.', user: result.rows[0] });
+    } catch (error) {
+        console.error('Admin Update User Error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const deleteUser = async (req: AuthRequest, res: Response): Promise<any> => {
+    const userId = isValidId(req.params.id);
+    if (!userId) {
+        return res.status(400).json({ error: 'Invalid user ID.' });
+    }
+
+    let client;
+    try {
+        client = await pool.connect();
+        await client.query('BEGIN');
+        await client.query('DELETE FROM public.auth_sessions WHERE user_id = $1', [userId]);
+        const result = await client.query(
+            `DELETE FROM users u
+             WHERE u.id = $1
+               AND u.role <> 'admin'
+               AND NOT EXISTS (SELECT 1 FROM grounds g WHERE g.owner_id = u.id)
+               AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.user_id = u.id)
+             RETURNING u.id`,
+            [userId]
+        );
+        if (result.rows.length === 0) {
+            await client.query('ROLLBACK');
+            return res.status(409).json({
+                error: 'This account cannot be deleted. Administrator accounts and accounts with ground or booking history are protected.',
+            });
+        }
+        await client.query('COMMIT');
+        return res.status(200).json({ message: 'User account deleted.' });
+    } catch (error) {
+        if (client) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('Admin Delete User Rollback Error:', rollbackError);
+            }
+        }
+        console.error('Admin Delete User Error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    } finally {
+        client?.release();
+    }
+};
+
 export const getGrounds = async (_req: AuthRequest, res: Response): Promise<any> => {
     try {
         const result = await pool.query(
