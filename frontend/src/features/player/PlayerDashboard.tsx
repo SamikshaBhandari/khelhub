@@ -27,6 +27,7 @@ export function PlayerDashboard({
   const [groundLoading, setGroundLoading] = useState(true);
   const [groundError, setGroundError] = useState('');
   const [search, setSearch] = useState('');
+  const [showAllGrounds, setShowAllGrounds] = useState(false);
   const [selectedGround, setSelectedGround] = useState<Ground | null>(null);
   const [bookingDate, setBookingDate] = useState(today);
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -42,7 +43,7 @@ export function PlayerDashboard({
     setGroundLoading(true);
     setGroundError('');
     try {
-      const params = new URLSearchParams({ sport_type: 'Futsal' });
+      const params = new URLSearchParams();
       if (query.trim()) params.set('search', query.trim());
       const result = await apiRequest<{ grounds: Ground[] }>(
         `/grounds?${params.toString()}`,
@@ -141,6 +142,7 @@ export function PlayerDashboard({
   };
 
   const selectedGroundReviewCount = selectedGround?.review_count ?? 0;
+  const displayedGrounds = showAllGrounds ? grounds : grounds.slice(0, 5);
 
   return (
     <>
@@ -150,11 +152,11 @@ export function PlayerDashboard({
             <p className="eyebrow"><span className="live-dot" /> FIND A COURT. BOOK A GAME.</p>
             <h1>Your game.<br /><span>Your ground.</span></h1>
             <p className="hero-description">
-              Discover futsal courts nearby, choose an available time, and book your next game.
+              Discover sports grounds nearby, check their status, and book an available time.
             </p>
             <a className="button button-primary hero-cta" href="#grounds">Explore grounds <span aria-hidden="true">↓</span></a>
           </div>
-          <div className="hero-art" aria-label="Futsal court illustration">
+          <div className="hero-art" aria-label="Sports court illustration">
             <div className="stadium-glow" />
             <div className="stadium">
               <div className="stadium-line halfway" />
@@ -176,16 +178,19 @@ export function PlayerDashboard({
           <div className="section-heading">
             <div>
               <p className="eyebrow">YOUR NEXT MATCH STARTS HERE</p>
-              <h2>Futsal grounds</h2>
+              <h2>Sports grounds</h2>
             </div>
             <label className="search-box">
               <span className="search-icon" aria-hidden="true">⌕</span>
               <input
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search by ground or location"
-                aria-label="Search by ground name or location"
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setShowAllGrounds(false);
+                }}
+                placeholder="Search by ground, sport, or location"
+                aria-label="Search by ground, sport, or location"
               />
               <kbd>SEARCH</kbd>
             </label>
@@ -202,7 +207,7 @@ export function PlayerDashboard({
             </div>
           ) : (
             <div className="ground-grid">
-              {grounds.map((ground, index) => {
+              {displayedGrounds.map((ground, index) => {
                 const fallbackImage = fallbackGroundImage(ground.id);
                 const reviewCount = ground.review_count ?? 0;
                 return (
@@ -223,6 +228,9 @@ export function PlayerDashboard({
                         }}
                       />
                       <span className="sport-badge">{ground.sport_type || 'Futsal'}</span>
+                      <span className={`availability-pill ${ground.is_available ? 'is-open' : 'is-closed'}`}>
+                        {ground.is_available ? 'Listed' : 'Not listed'}
+                      </span>
                       <span className="photo-open">View details <b>↗</b></span>
                     </button>
                     <div className="ground-info">
@@ -253,6 +261,20 @@ export function PlayerDashboard({
                   </article>
                 );
               })}
+            </div>
+          )}
+          {!groundLoading && grounds.length > 0 && (
+            <div className="grounds-view-all">
+              <span className="optional-label">
+                Showing {displayedGrounds.length} of {grounds.length} grounds
+              </span>
+              <button
+                type="button"
+                className="button button-outline button-small"
+                onClick={() => setShowAllGrounds((current) => !current)}
+              >
+                {showAllGrounds ? 'Show fewer grounds' : 'Show all grounds'}
+              </button>
             </div>
           )}
         </section>
@@ -299,6 +321,11 @@ export function PlayerDashboard({
                 {selectedGround.rules && <span>Venue rules <b>{selectedGround.rules}</b></span>}
                 {selectedGround.map_url && <span><a href={selectedGround.map_url} target="_blank" rel="noreferrer">Open map</a></span>}
               </div>
+              {!selectedGround.is_available && (
+                <p className="notice" role="status">
+                  This ground is not currently listed for booking.
+                </p>
+              )}
 
               <section className="ground-reviews" aria-labelledby="ground-reviews-title">
                 <div className="reviews-heading">
@@ -368,22 +395,32 @@ export function PlayerDashboard({
                       <small>{slot.available ? 'Available' : 'Booked'}</small>
                     </button>
                   ))}
-                  {slots.length === 0 && !slotsLoading && <p className="no-slots">No time slots are available for this date.</p>}
+                  {slots.length === 0 && !slotsLoading && (
+                    <p className="no-slots">
+                      {selectedGround.is_available
+                        ? 'No time slots are available for this date.'
+                        : 'This ground is not currently accepting bookings.'}
+                    </p>
+                  )}
                 </div>
               )}
               <div className="booking-footer">
-                <span>Pay at the venue <b>Rs. {Number(selectedGround.price_per_hour).toLocaleString()}</b></span>
-                {readOnly ? (
+                {selectedGround.is_available ? (
+                  <span>Pay at the venue <b>Rs. {Number(selectedGround.price_per_hour).toLocaleString()}</b></span>
+                ) : <span>Booking unavailable</span>}
+                {!selectedGround.is_available ? (
+                  <button className="button button-outline" disabled>Not listed</button>
+                ) : readOnly ? (
                   <button className="button button-outline" disabled>
                     Player account required
                   </button>
                 ) : (
                   <button className="button button-primary" disabled={!selectedTime || slotsLoading} onClick={() => void handleBooking()}>
-                    {token ? 'Confirm booking' : 'Sign in to book'} <span aria-hidden="true">→</span>
+                    {token ? 'Request booking' : 'Sign in to book'} <span aria-hidden="true">→</span>
                   </button>
                 )}
               </div>
-              <p className="login-hint">Online payment is not available yet. Payment is collected at the venue.</p>
+              <p className="login-hint">Your booking is reserved after the ground owner confirms it. Payment is collected at the venue.</p>
             </div>
           </section>
         </main>
