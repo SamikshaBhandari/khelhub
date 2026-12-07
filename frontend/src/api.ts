@@ -83,6 +83,7 @@ export type OwnerBooking = {
   payment_status: 'unpaid' | 'pending' | 'paid' | 'failed' | 'refunded';
   price_at_booking: number | string;
   rules_at_booking: string;
+  can_confirm: boolean;
 };
 
 export type OwnerRequest = {
