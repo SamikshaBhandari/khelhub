@@ -490,6 +490,14 @@ h3 {
   gap: 22px;
 }
 
+.grounds-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 26px;
+}
+
 .ground-card {
   overflow: hidden;
   border: 1px solid #e9ece6;
