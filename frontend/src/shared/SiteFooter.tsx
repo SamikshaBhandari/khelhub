@@ -22,7 +22,7 @@ export function SiteFooter({ role }: SiteFooterProps) {
         ? 'My bookings'
         : role === 'owner-pending-dashboard'
           ? 'Application status'
-          : 'Browse futsal grounds';
+            : 'Browse all grounds';
 
   return (
     <footer className="site-footer">
@@ -32,7 +32,7 @@ export function SiteFooter({ role }: SiteFooterProps) {
             <span className="brand-mark">K</span>
             <span>Khel<span>Hub</span></span>
           </a>
-          <p>Find your court, book your time, and get back to the game.</p>
+          <p>Explore grounds, check availability, and book your time.</p>
         </div>
         <div className="footer-links">
           <span className="footer-label">QUICK LINK</span>
@@ -41,7 +41,7 @@ export function SiteFooter({ role }: SiteFooterProps) {
         </div>
         <div className="footer-note">
           <span className="footer-label">MADE FOR THE GAME</span>
-          <p>One place to discover and book local futsal grounds.</p>
+          <p>One place to discover and book local sports grounds.</p>
         </div>
       </div>
       <div className="footer-bottom">
