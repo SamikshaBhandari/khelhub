@@ -179,7 +179,7 @@ export const createBooking = async (req: AuthRequest, res: Response): Promise<an
                 price_at_booking, rules_at_booking
              )
              SELECT $1, g.id, $3::date, $4::time, ($4::time + INTERVAL '1 hour')::time,
-                    'confirmed', 'on_site', 'unpaid', g.price_per_hour, COALESCE(g.rules, '')
+                    'pending', 'on_site', 'unpaid', g.price_per_hour, COALESCE(g.rules, '')
              FROM grounds g
              WHERE g.id = $2
                AND g.is_available IS TRUE
@@ -195,7 +195,7 @@ export const createBooking = async (req: AuthRequest, res: Response): Promise<an
         }
 
         return res.status(201).json({
-            message: 'Booking created. Payment is due at the ground.',
+            message: 'Booking request sent. The ground owner must confirm it before it is reserved.',
             booking: result.rows[0],
         });
     } catch (error: unknown) {
@@ -277,6 +277,50 @@ export const cancelBooking = async (req: AuthRequest, res: Response): Promise<an
         });
     } catch (error) {
         console.error('Cancel Booking Error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const confirmGroundBooking = async (req: AuthRequest, res: Response): Promise<any> => {
+    const userId = getUserId(req, res);
+    if (!userId) return;
+
+    try {
+        const bookingId = Number(req.params.id);
+        if (!Number.isInteger(bookingId) || bookingId <= 0) {
+            return res.status(400).json({ error: 'Invalid booking ID.' });
+        }
+
+        const result = await pool.query(
+            `UPDATE bookings b
+             SET booking_status = 'confirmed'
+             FROM grounds g
+             WHERE b.id = $1
+               AND b.ground_id = g.id
+               AND g.owner_id = $2
+               AND b.booking_status = 'pending'
+               AND (
+                    b.booking_date > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                    OR (
+                        b.booking_date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::date
+                        AND b.start_time > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kathmandu')::time
+                    )
+               )
+             RETURNING b.id, b.booking_status`,
+            [bookingId, userId]
+        );
+        if (result.rows.length === 0) {
+            return res.status(409).json({
+                error: 'Pending booking not found, not managed by you, or its start time has passed.',
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Booking confirmed.',
+            booking: result.rows[0],
+        });
+    } catch (error) {
+        console.error('Confirm Ground Booking Error:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 };
