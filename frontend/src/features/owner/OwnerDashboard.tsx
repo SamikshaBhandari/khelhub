@@ -298,7 +298,7 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
             )}
           </section>
 
-          <section className="dashboard-panel" id="ground-form" aria-labelledby="ground-form-title">
+          <section className="dashboard-panel owner-ground-form-panel" id="ground-form" aria-labelledby="ground-form-title">
             <div className="panel-heading">
               <div>
                 <p className="eyebrow">{editingId === null ? 'ADD A VENUE' : `EDITING GROUND #${editingId}`}</p>
@@ -306,16 +306,16 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
               </div>
               {editingId !== null && <button className="text-button" onClick={resetForm}>Cancel editing</button>}
             </div>
-            <form className="ground-form" onSubmit={(event) => void saveGround(event)}>
+            <form className="ground-form owner-ground-form" onSubmit={(event) => void saveGround(event)}>
               <label>Ground name<input required value={form.name} onChange={(event) => updateForm('name', event.target.value)} /></label>
               <label>Location<input required value={form.location} onChange={(event) => updateForm('location', event.target.value)} /></label>
               <label>Price per hour (Rs.)<input type="number" min="0" step="0.01" required value={form.pricePerHour} onChange={(event) => updateForm('pricePerHour', event.target.value)} /></label>
               <label>Opening time<input type="time" step="3600" required value={form.openingTime} onChange={(event) => updateForm('openingTime', event.target.value)} /></label>
               <label>Closing time<input type="time" step="3600" required value={form.closingTime} onChange={(event) => updateForm('closingTime', event.target.value)} /></label>
               <label>Map URL <span className="optional-label">Optional</span><input type="url" value={form.mapUrl} onChange={(event) => updateForm('mapUrl', event.target.value)} /></label>
-              <label className="wide-field">Facilities <span className="optional-label">One per line</span><textarea rows={3} value={form.facilities} onChange={(event) => updateForm('facilities', event.target.value)} /></label>
-              <label className="wide-field">Venue rules <span className="optional-label">Optional</span><textarea rows={3} value={form.rules} onChange={(event) => updateForm('rules', event.target.value)} /></label>
-              <label className="wide-field">Description <span className="optional-label">Optional</span><textarea rows={3} value={form.description} onChange={(event) => updateForm('description', event.target.value)} /></label>
+              <label>Facilities <span className="optional-label">One per line</span><textarea rows={2} value={form.facilities} onChange={(event) => updateForm('facilities', event.target.value)} /></label>
+              <label>Venue rules <span className="optional-label">Optional</span><textarea rows={2} value={form.rules} onChange={(event) => updateForm('rules', event.target.value)} /></label>
+              <label>Description <span className="optional-label">Optional</span><textarea rows={2} value={form.description} onChange={(event) => updateForm('description', event.target.value)} /></label>
               <label className="wide-field">
                 Ground photos <span className="optional-label">Upload up to 5 JPEG, PNG, or WebP images (5 MB each)</span>
                 <input
