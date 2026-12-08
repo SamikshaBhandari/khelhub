@@ -32,16 +32,33 @@
 .brand-mark {
   width: 31px;
   height: 31px;
-  display: grid;
-  place-items: center;
+  display: inline-grid;
   flex: 0 0 auto;
-  border: 1px solid #ffffff36;
-  border-radius: 50%;
-  color: var(--lime);
-  background: linear-gradient(145deg, #17836a, #0d4b40);
-  font-size: 17px;
-  letter-spacing: -1px;
-  box-shadow: 0 4px 10px #0e4b3b25;
+  place-items: center;
+  border: 1px solid #62af83;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #176b4f, #0b382e);
+  box-shadow: 0 4px 10px #0e4b3b25, inset 0 1px #ffffff25;
+}
+
+.brand-mark svg {
+  width: 25px;
+  height: 25px;
+  overflow: visible;
+}
+
+.brand-mark path {
+  fill: none;
+  stroke: #d7f27b;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.2;
+}
+
+.brand-mark circle {
+  fill: #fff;
+  stroke: #d7f27b;
+  stroke-width: 1.5;
 }
 
 .topbar-actions {
@@ -523,6 +540,8 @@ h3 {
 
 .ground-photo {
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   text-align: left;
 }
 
@@ -532,6 +551,10 @@ h3 {
   height: 100%;
   display: block;
   object-fit: cover;
+}
+
+.ground-photo img {
+  object-position: center;
 }
 
 .photo-0 {
@@ -869,7 +892,11 @@ h3 {
 .footer-brand .brand-mark {
   width: 25px;
   height: 25px;
-  font-size: 14px;
+}
+
+.footer-brand .brand-mark svg {
+  width: 20px;
+  height: 20px;
 }
 
 .auth-brand {
@@ -880,7 +907,12 @@ h3 {
 .auth-brand .brand-mark {
   width: 38px;
   height: 38px;
-  font-size: 20px;
+  border-radius: 11px;
+}
+
+.auth-brand .brand-mark svg {
+  width: 30px;
+  height: 30px;
 }
 
 .site-footer {
@@ -2233,6 +2265,50 @@ h3 {
   margin: 0 auto;
 }
 
+.owner-ground-form-panel {
+  width: min(100%, 980px);
+  max-width: 980px;
+  margin-right: 0;
+  margin-left: 0;
+  padding: 17px 19px;
+}
+
+.owner-ground-form-panel .panel-heading {
+  margin-bottom: 12px;
+}
+
+.owner-ground-form {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+  max-width: none;
+  margin: 0;
+}
+
+.owner-ground-form label {
+  gap: 4px;
+  font-size: 10px;
+}
+
+.owner-ground-form input:not([type="checkbox"]) {
+  min-height: 34px;
+  padding: 6px 8px;
+}
+
+.owner-ground-form textarea {
+  min-height: 50px;
+  padding: 6px 8px;
+}
+
+@media (max-width: 1000px) {
+  .owner-ground-form-panel {
+    width: 100%;
+  }
+
+  .owner-ground-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .ground-form label {
   display: grid;
   gap: 7px;
@@ -2492,10 +2568,6 @@ h3 {
     gap: 15px;
   }
 
-  .ground-photo {
-    height: 205px;
-  }
-
   .steps-strip {
     grid-template-columns: 1fr;
     padding: 7px 0;
@@ -2599,6 +2671,15 @@ h3 {
   .ground-form {
     grid-template-columns: 1fr;
     gap: 15px;
+  }
+
+  .owner-ground-form-panel {
+    padding: 18px 14px;
+  }
+
+  .owner-ground-form {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .review-invite-row {
