@@ -87,8 +87,7 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
   }, [token]);
 
   useEffect(() => {
-    // Load the initial server data when the owner dashboard mounts.
-    // oxlint-disable-next-line react/set-state-in-effect
+
     void loadDashboard();
   }, [loadDashboard]);
 
@@ -266,7 +265,7 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
                           }
                         }}
                       />
-                      <span className="sport-badge">Futsal</span>
+                      <span className="sport-badge">{ground.sport_type || 'Futsal'}</span>
                       <span className={`availability-pill ${ground.is_available ? 'is-open' : 'is-closed'}`}>
                         {ground.is_available ? 'Listed' : 'Hidden'}
                       </span>
