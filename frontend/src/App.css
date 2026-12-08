@@ -32,33 +32,16 @@
 .brand-mark {
   width: 31px;
   height: 31px;
-  display: inline-grid;
+  display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #62af83;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #176b4f, #0b382e);
-  box-shadow: 0 4px 10px #0e4b3b25, inset 0 1px #ffffff25;
-}
-
-.brand-mark svg {
-  width: 25px;
-  height: 25px;
-  overflow: visible;
-}
-
-.brand-mark path {
-  fill: none;
-  stroke: #d7f27b;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3.2;
-}
-
-.brand-mark circle {
-  fill: #fff;
-  stroke: #d7f27b;
-  stroke-width: 1.5;
+  border: 1px solid #ffffff36;
+  border-radius: 50%;
+  color: var(--lime);
+  background: linear-gradient(145deg, #17836a, #0d4b40);
+  font-size: 17px;
+  letter-spacing: -1px;
+  box-shadow: 0 4px 10px #0e4b3b25;
 }
 
 .topbar-actions {
@@ -892,11 +875,7 @@ h3 {
 .footer-brand .brand-mark {
   width: 25px;
   height: 25px;
-}
-
-.footer-brand .brand-mark svg {
-  width: 20px;
-  height: 20px;
+  font-size: 14px;
 }
 
 .auth-brand {
@@ -907,12 +886,7 @@ h3 {
 .auth-brand .brand-mark {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
-}
-
-.auth-brand .brand-mark svg {
-  width: 30px;
-  height: 30px;
+  font-size: 20px;
 }
 
 .site-footer {
