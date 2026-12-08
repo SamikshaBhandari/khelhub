@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">KhelHub sports ground</title>
+  <desc id="desc">Illustrated green court under stadium lights.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#122b2b"/>
+      <stop offset="1" stop-color="#385847"/>
+    </linearGradient>
+    <linearGradient id="turf" x2="0" y2="1">
+      <stop stop-color="#328463"/>
+      <stop offset="1" stop-color="#145741"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#071e1c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#071e1c" stop-opacity=".42"/>
+    </linearGradient>
+    <clipPath id="pitch">
+      <rect x="68" y="156" width="1064" height="460" rx="8"/>
+    </clipPath>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v675H0z"/>
+  <path fill="#d9f27a" fill-opacity=".08" d="M0 95 290 0h95L90 142zm1200-2L910 0h-95l295 142z"/>
+  <g fill="#e1edce" opacity=".34">
+    <circle cx="142" cy="82" r="5"/><circle cx="177" cy="82" r="5"/><circle cx="212" cy="82" r="5"/>
+    <circle cx="247" cy="82" r="5"/><circle cx="282" cy="82" r="5"/><circle cx="317" cy="82" r="5"/>
+    <circle cx="883" cy="82" r="5"/><circle cx="918" cy="82" r="5"/><circle cx="953" cy="82" r="5"/>
+    <circle cx="988" cy="82" r="5"/><circle cx="1023" cy="82" r="5"/><circle cx="1058" cy="82" r="5"/>
+  </g>
+  <path fill="#0c2825" d="M0 118h1200v76H0z"/>
+  <g clip-path="url(#pitch)">
+    <path fill="url(#turf)" d="M68 156h1064v460H68z"/>
+    <path fill="#d7f27b" fill-opacity=".055" d="M68 156h133v460H68zm266 0h133v460H334zm266 0h133v460H600zm266 0h133v460H866z"/>
+    <path fill="none" stroke="#f1f8e9" stroke-opacity=".86" stroke-width="5" d="M96 181h1008v410H96zM600 181v410m0-205a105 105 0 1 0 0 1M96 278h132v216H96m1008-216h-132v216h132M96 326h48v120H96m1008-120h-48v120h48"/>
+    <circle cx="600" cy="386" r="8" fill="#d8f274"/>
+    <path fill="url(#shade)" d="M68 156h1064v460H68z"/>
+  </g>
+  <g fill="#eff8df" opacity=".78">
+    <path d="M108 45h4v56h-4zM108 41h30v5h-30zM1088 45h4v56h-4zM1062 41h30v5h-30z"/>
+  </g>
+  <path fill="#d7f27b" fill-opacity=".8" d="M1017 125a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>
+</svg>
