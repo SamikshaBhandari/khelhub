@@ -13,14 +13,6 @@ import './App.css';
 
 type AppView = 'home' | 'player-dashboard' | 'owner-dashboard' | 'owner-pending-dashboard' | 'admin-dashboard';
 
-function getDashboardView(role: string | null): AppView {
-  if (role === 'owner') return 'owner-dashboard';
-  if (role === 'admin') return 'admin-dashboard';
-  if (role === 'owner_pending') return 'owner-pending-dashboard';
-  if (!role) return 'home';
-  return 'player-dashboard';
-}
-
 function getRoleLabel(role: string): string {
   if (role === 'admin') return 'Administrator';
   if (role === 'owner') return 'Venue owner';
@@ -60,7 +52,7 @@ function App() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [authNotice, setAuthNotice] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
-  const [activeView, setActiveView] = useState<AppView>(() => getDashboardView(user?.role ?? null));
+  const [activeView, setActiveView] = useState<AppView>('home');
   const handledSessionExpiry = useRef(false);
 
   const openAuth = (mode: 'login' | 'register') => {
@@ -75,7 +67,7 @@ function App() {
     localStorage.setItem('khelhub_user', JSON.stringify(nextUser));
     setToken(nextToken);
     setUser(nextUser);
-    setActiveView(getDashboardView(nextUser.role));
+    setActiveView('home');
     setAuthOpen(false);
     setAuthNotice('');
   };
@@ -108,7 +100,6 @@ function App() {
       if (!session) return;
       setToken(session.token);
       setUser(session.user);
-      setActiveView(getDashboardView(session.user.role));
     };
 
     const handleSessionExpired = () => {
