@@ -29,7 +29,11 @@ export const getAllGrounds = async (req: Request, res: Response): Promise<any> =
 
         // Ground ko naam ya location ma search gareko cha bhane query ma thapne
         if (search && String(search).trim() !== '') {
-            query += ` AND (LOWER(g.name) LIKE LOWER($${paramIndex}) OR LOWER(g.location) LIKE LOWER($${paramIndex}))`;
+            query += ` AND (
+                         LOWER(g.name) LIKE LOWER($${paramIndex})
+                         OR LOWER(g.location) LIKE LOWER($${paramIndex})
+                         OR LOWER(g.sport_type) LIKE LOWER($${paramIndex})
+                     )`;
             values.push(`%${String(search).trim()}%`);
             paramIndex++;
         }
