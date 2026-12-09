@@ -86,24 +86,48 @@ export const deleteProfile = async (req: AuthRequest, res: Response): Promise<an
         });
     }
 
+    let client;
     try {
         const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required.' });
+        }
 
-        const result = await pool.query(
-            'DELETE FROM users WHERE id = $1 RETURNING id, email',
+        client = await pool.connect();
+        await client.query('BEGIN');
+        await client.query('DELETE FROM public.auth_sessions WHERE user_id = $1', [userId]);
+        const result = await client.query(
+            `DELETE FROM users u
+             WHERE u.id = $1
+               AND u.role <> 'admin'
+               AND NOT EXISTS (SELECT 1 FROM grounds g WHERE g.owner_id = u.id)
+               AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.user_id = u.id)
+             RETURNING u.id`,
             [userId]
         );
 
         if (result.rows.length === 0) {
-            return res.status(404).json({ error: 'User not found!' });
+            await client.query('ROLLBACK');
+            return res.status(409).json({
+                error: 'Accounts with ground or booking history cannot be deleted. Contact support if you need help with your account.',
+            });
         }
 
+        await client.query('COMMIT');
         return res.status(200).json({
-            message: 'Account deleted successfully!',
-            deletedUser: result.rows[0],
+            message: 'Account deleted successfully.',
         });
     } catch (err) {
+        if (client) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('Delete Profile Rollback Error:', rollbackError);
+            }
+        }
         console.error('Delete Profile Error:', err);
         return res.status(500).json({ error: 'Internal Server Error' });
+    } finally {
+        client?.release();
     }
 };
