@@ -2,6 +2,7 @@ import { Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 import { isMissingReviewTable, reviewSchemaSetupMessage } from '../utils/reviewSchemaError.js';
+import { notifyPlayerOfBookingDecision } from '../utils/bookingNotifications.js';
 
 const isValidDate = (value: unknown): value is string => {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -315,8 +316,11 @@ export const confirmGroundBooking = async (req: AuthRequest, res: Response): Pro
             });
         }
 
+        const notified = await notifyPlayerOfBookingDecision(bookingId, 'confirmed');
         return res.status(200).json({
-            message: 'Booking confirmed.',
+            message: notified
+                ? 'Booking confirmed and the player was notified by email.'
+                : 'Booking confirmed, but the player notification email could not be sent.',
             booking: result.rows[0],
         });
     } catch (error) {
@@ -360,8 +364,11 @@ export const cancelGroundBooking = async (req: AuthRequest, res: Response): Prom
             });
         }
 
+        const notified = await notifyPlayerOfBookingDecision(bookingId, 'cancelled');
         return res.status(200).json({
-            message: 'Booking cancelled successfully.',
+            message: notified
+                ? 'Booking cancelled and the player was notified by email.'
+                : 'Booking cancelled, but the player notification email could not be sent.',
             booking: result.rows[0],
         });
     } catch (error) {
