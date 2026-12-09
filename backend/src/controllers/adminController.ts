@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+import { notifyPlayerOfBookingDecision } from '../utils/bookingNotifications.js';
 
 const isValidId = (value: string | string[]): number | null => {
     if (typeof value !== 'string') return null;
@@ -221,7 +222,13 @@ export const cancelBookingAsAdmin = async (req: AuthRequest, res: Response): Pro
                 error: 'Booking not found, already cancelled, or paid bookings cannot be cancelled by this action.',
             });
         }
-        return res.status(200).json({ message: 'Booking cancelled.', booking: result.rows[0] });
+        const notified = await notifyPlayerOfBookingDecision(bookingId, 'cancelled');
+        return res.status(200).json({
+            message: notified
+                ? 'Booking cancelled and the player was notified by email.'
+                : 'Booking cancelled, but the player notification email could not be sent.',
+            booking: result.rows[0],
+        });
     } catch (error) {
         console.error('Admin Cancel Booking Error:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
