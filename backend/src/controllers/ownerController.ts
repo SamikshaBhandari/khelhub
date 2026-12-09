@@ -132,6 +132,7 @@ export const createGround = async (req: AuthRequest, res: Response): Promise<any
             rules,
             description,
             images,
+            isAvailable,
         } = req.body;
 
         if (typeof name !== 'string' || !name.trim()) {
@@ -167,13 +168,16 @@ export const createGround = async (req: AuthRequest, res: Response): Promise<any
         if (images !== undefined && !isStringArray(images)) {
             return res.status(400).json({ error: 'images must be an array of strings.' });
         }
+        if (isAvailable !== undefined && typeof isAvailable !== 'boolean') {
+            return res.status(400).json({ error: 'isAvailable must be a boolean.' });
+        }
 
         const result = await pool.query(
             `INSERT INTO grounds (
                 owner_id, name, sport_type, location, map_url, price_per_hour,
                 opening_time, closing_time, facilities, rules, description, images, is_available
              )
-             VALUES ($1, $2, 'Futsal', $3, $4, $5, $6, $7, $8, $9, $10, $11, TRUE)
+             VALUES ($1, $2, 'Futsal', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
              RETURNING *`,
             [
                 userId,
@@ -187,6 +191,7 @@ export const createGround = async (req: AuthRequest, res: Response): Promise<any
                 rules ?? null,
                 description ?? null,
                 images ?? [],
+                isAvailable ?? true,
             ]
         );
 
