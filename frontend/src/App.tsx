@@ -77,6 +77,15 @@ function App() {
     setUser(nextUser);
   };
 
+  const handleAccountDeleted = () => {
+    localStorage.removeItem('khelhub_token');
+    localStorage.removeItem('khelhub_user');
+    setToken('');
+    setUser(null);
+    setActiveView('home');
+    setAccountOpen(false);
+  };
+
   const logout = async () => {
     try {
       await apiRequest<{ message: string }>('/auth/logout', { method: 'POST' });
@@ -238,6 +247,7 @@ function App() {
           user={user}
           onClose={() => setAccountOpen(false)}
           onUserUpdated={updateUser}
+          onAccountDeleted={handleAccountDeleted}
         />
       )}
       <div hidden={isStandaloneView}>
