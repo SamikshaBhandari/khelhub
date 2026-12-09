@@ -1920,6 +1920,23 @@ h3 {
   font-size: 16px;
 }
 
+.account-delete-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.account-delete-section h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.account-delete-section p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .dashboard-page {
   padding: 34px 0 70px;
 }
