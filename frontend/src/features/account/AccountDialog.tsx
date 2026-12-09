@@ -7,6 +7,7 @@ type AccountDialogProps = {
   user: User;
   onClose: () => void;
   onUserUpdated: (user: User) => void;
+  onAccountDeleted: () => void;
 };
 
 function getRoleName(role: string): string {
@@ -16,7 +17,7 @@ function getRoleName(role: string): string {
   return 'Player';
 }
 
-export function AccountDialog({ token, user, onClose, onUserUpdated }: AccountDialogProps) {
+export function AccountDialog({ token, user, onClose, onUserUpdated, onAccountDeleted }: AccountDialogProps) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState('');
@@ -91,6 +92,26 @@ export function AccountDialog({ token, user, onClose, onUserUpdated }: AccountDi
     }
   };
 
+  const deleteAccount = async () => {
+    if (!window.confirm(
+      'Permanently delete your account? Accounts with ground or booking history cannot be deleted.',
+    )) return;
+
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      await apiRequest<{ message: string }>('/user/profile', {
+        method: 'DELETE',
+        headers: authHeaders(token),
+      });
+      onAccountDeleted();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'We could not delete your account.');
+      setBusy(false);
+    }
+  };
+
   return (
     <main className="standalone-page account-page">
       <button type="button" className="page-back-link" onClick={onClose}>
@@ -143,6 +164,15 @@ export function AccountDialog({ token, user, onClose, onUserUpdated }: AccountDi
                 <button className="button button-outline login-submit" disabled={busy}>Update password</button>
               </form>
             </div>
+            {profile.role !== 'admin' && (
+              <section className="account-delete-section" aria-labelledby="delete-account-title">
+                <h3 id="delete-account-title">Delete account</h3>
+                <p>Accounts with ground or booking history are protected to preserve venue and reservation records.</p>
+                <button className="button button-outline reject-button" disabled={busy} onClick={() => void deleteAccount()}>
+                  Delete my account
+                </button>
+              </section>
+            )}
           </>
         ) : null}
       </section>
