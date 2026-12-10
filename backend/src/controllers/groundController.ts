@@ -15,7 +15,7 @@ export const getAllGrounds = async (req: Request, res: Response): Promise<any> =
                                 COUNT(r.id)::integer AS review_count
                          FROM public.reviews r
                          JOIN public.bookings b ON b.id = r.booking_id
-                         WHERE b.ground_id = g.id
+                         WHERE b.ground_id = g.id AND r.is_hidden IS FALSE
                      ) ratings ON TRUE
                      WHERE TRUE`;
         const values: any[] = [];
@@ -71,7 +71,7 @@ export const getGroundById = async (req: Request, res: Response): Promise<any> =
                         COUNT(r.id)::integer AS review_count
                  FROM public.reviews r
                  JOIN public.bookings b ON b.id = r.booking_id
-                 WHERE b.ground_id = g.id
+                 WHERE b.ground_id = g.id AND r.is_hidden IS FALSE
              ) ratings ON TRUE
              WHERE g.id = $1`,
             [groundId]
