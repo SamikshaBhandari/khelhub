@@ -1,5 +1,5 @@
 export const reviewSchemaSetupMessage =
-    'Review storage is not initialized. Run backend/database/migrations/001_create_reviews.sql against the backend database.';
+    'Review storage is not initialized. Create the required reviews table and columns in PostgreSQL using pgAdmin.';
 
 export const isMissingReviewTable = (error: unknown): boolean =>
     typeof error === 'object' &&
