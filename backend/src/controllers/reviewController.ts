@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 import { isMissingReviewTable, reviewSchemaSetupMessage } from '../utils/reviewSchemaError.js';
+import { validateReviewInput } from '../utils/reviewValidation.js';
 
 export const getGroundReviews = async (req: Request, res: Response): Promise<any> => {
     try {
@@ -18,6 +19,7 @@ export const getGroundReviews = async (req: Request, res: Response): Promise<any
              JOIN public.bookings b ON b.id = r.booking_id
              JOIN public.users u ON u.id = b.user_id
              WHERE b.ground_id = $1
+               AND r.is_hidden IS FALSE
              ORDER BY r.created_at DESC, r.id DESC
              LIMIT 50`,
             [groundId]
@@ -43,24 +45,10 @@ export const upsertBookingReview = async (req: AuthRequest, res: Response): Prom
         if (!Number.isInteger(bookingId) || bookingId <= 0) {
             return res.status(400).json({ error: 'Invalid booking ID.' });
         }
-        if (typeof req.body !== 'object' || req.body === null || Array.isArray(req.body)) {
-            return res.status(400).json({ error: 'A JSON object with a rating and optional comment is required.' });
+        const reviewInput = validateReviewInput(req.body);
+        if (!reviewInput.valid) {
+            return res.status(400).json({ error: reviewInput.error });
         }
-
-        const { rating, comment } = req.body;
-        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-            return res.status(400).json({ error: 'Rating must be a whole number from 1 to 5.' });
-        }
-        if (comment !== undefined && comment !== null && typeof comment !== 'string') {
-            return res.status(400).json({ error: 'Comment must be text.' });
-        }
-        if (typeof comment === 'string' && comment.trim().length > 1000) {
-            return res.status(400).json({ error: 'Comment must be 1000 characters or fewer.' });
-        }
-
-        const normalizedComment = typeof comment === 'string' && comment.trim()
-            ? comment.trim()
-            : null;
         const result = await pool.query(
             `INSERT INTO public.reviews (booking_id, rating, comment)
              SELECT b.id, $2, $3
@@ -76,7 +64,7 @@ export const upsertBookingReview = async (req: AuthRequest, res: Response): Prom
                 comment = EXCLUDED.comment,
                 updated_at = CURRENT_TIMESTAMP
              RETURNING id, booking_id, rating, comment, created_at, updated_at`,
-            [bookingId, rating, normalizedComment, userId]
+            [bookingId, reviewInput.value.rating, reviewInput.value.comment, userId]
         );
         if (result.rows.length === 0) {
             return res.status(409).json({
