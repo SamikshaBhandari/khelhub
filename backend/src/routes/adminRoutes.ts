@@ -8,9 +8,11 @@ import {
     deleteUser,
     getBookings,
     getGrounds,
+    getReviews,
     getUsers,
     updateUser,
     updateGroundAvailability,
+    updateReviewVisibility,
 } from '../controllers/adminController.js';
 import { authenticateUser } from '../middleware/authMiddleware.js';
 import { requireRoles } from '../middleware/roleMiddleware.js';
@@ -27,5 +29,7 @@ router.get('/grounds', getGrounds);
 router.patch('/grounds/:id/availability', updateGroundAvailability);
 router.get('/bookings', getBookings);
 router.patch('/bookings/:id/cancel', cancelBookingAsAdmin);
+router.get('/reviews', getReviews);
+router.patch('/reviews/:id/visibility', updateReviewVisibility);
 
 export default router;
