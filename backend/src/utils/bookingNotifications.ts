@@ -14,6 +14,7 @@ export async function notifyPlayerOfBookingDecision(
                     b.start_time, b.end_time
              FROM bookings b
              JOIN users u ON u.id = b.user_id
+             
              JOIN grounds g ON g.id = b.ground_id
              WHERE b.id = $1`,
             [bookingId]
