@@ -7,21 +7,24 @@ import {
 import type {
   AdminBooking,
   AdminGround,
+  AdminReview,
   AdminUser,
   OwnerRequest,
 } from '../../api';
+import { RatingStars } from '../reviews/RatingStars';
 
 type AdminDashboardProps = {
   token: string;
 };
 
-type AdminTab = 'requests' | 'users' | 'grounds' | 'bookings';
+type AdminTab = 'requests' | 'users' | 'grounds' | 'bookings' | 'reviews';
 
 const tabs: Array<{ id: AdminTab; label: string }> = [
   { id: 'requests', label: 'Owner requests' },
   { id: 'users', label: 'Users' },
   { id: 'grounds', label: 'Grounds' },
   { id: 'bookings', label: 'Bookings' },
+  { id: 'reviews', label: 'Reviews' },
 ];
 
 export function AdminDashboard({ token }: AdminDashboardProps) {
@@ -30,6 +33,7 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [grounds, setGrounds] = useState<AdminGround[]>([]);
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
+  const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [userForm, setUserForm] = useState({ name: '', phone: '', address: '' });
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -56,11 +60,16 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
           headers: authHeaders(token),
         });
         setGrounds(result.grounds);
-      } else {
+      } else if (tab === 'bookings') {
         const result = await apiRequest<{ bookings: AdminBooking[] }>('/admin/bookings', {
           headers: authHeaders(token),
         });
         setBookings(result.bookings);
+      } else {
+        const result = await apiRequest<{ reviews: AdminReview[] }>('/admin/reviews', {
+          headers: authHeaders(token),
+        });
+        setReviews(result.reviews);
       }
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'We could not load this section.');
@@ -104,6 +113,11 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 
   const cancelBooking = (booking: AdminBooking) =>
     updateRecord(booking.id, `/admin/bookings/${booking.id}/cancel`);
+
+  const updateReviewVisibility = (review: AdminReview) =>
+    updateRecord(review.id, `/admin/reviews/${review.id}/visibility`, {
+      isHidden: !review.is_hidden,
+    });
 
   const editUser = (user: AdminUser) => {
     setEditingUser(user);
@@ -317,6 +331,41 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
                         <td>
                           <button className="text-button" disabled={busyId === ground.id} onClick={() => void updateGroundVisibility(ground)}>
                             {ground.is_available ? 'Hide ground' : 'Publish ground'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        ) : tab === 'reviews' ? (
+          <section id="admin-panel-reviews" role="tabpanel" aria-labelledby="admin-tab-reviews">
+            <div className="panel-heading">
+              <div><p className="eyebrow">PLAYER FEEDBACK</p><h2 id="reviews-title">Reviews</h2></div>
+              <span className="panel-count">{reviews.length} total</span>
+            </div>
+            {error ? null : reviews.length === 0 ? (
+              <div className="empty-state compact-empty"><h3>No reviews yet</h3></div>
+            ) : (
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead><tr><th>Ground / player</th><th>Rating</th><th>Review</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody>
+                    {reviews.map((review) => (
+                      <tr key={review.id}>
+                        <td><b>{review.ground_name}</b><small>{review.player_name} · {review.booking_date}</small></td>
+                        <td><RatingStars rating={review.rating} /></td>
+                        <td>{review.comment || 'Rating only'}</td>
+                        <td><span className={`availability-pill ${review.is_hidden ? 'is-closed' : 'is-open'}`}>{review.is_hidden ? 'Hidden' : 'Public'}</span></td>
+                        <td>
+                          <button
+                            className="text-button"
+                            disabled={busyId === review.id}
+                            onClick={() => void updateReviewVisibility(review)}
+                          >
+                            {review.is_hidden ? 'Show review' : 'Hide review'}
                           </button>
                         </td>
                       </tr>
