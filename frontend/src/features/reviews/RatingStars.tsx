@@ -16,19 +16,21 @@ export function RatingStars({ rating, interactive = false, onChange }: RatingSta
   }
 
   return (
-    <div className="rating-stars rating-stars-input" role="group" aria-label="Choose a rating">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          aria-label={`${star} star${star === 1 ? '' : 's'}`}
-          aria-pressed={star === rating}
-          className={star <= rating ? 'star-filled' : 'star-empty'}
-          key={star}
-          onClick={() => onChange?.(star)}
-          type="button"
-        >
-          ★
-        </button>
-      ))}
+    <div className="rating-choice">
+      <div className="rating-stars rating-stars-input" role="group" aria-label="Choose a rating from 1 to 5 stars">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            aria-label={`${star} star${star === 1 ? '' : 's'}`}
+            aria-pressed={star === rating}
+            className={star <= rating ? 'star-filled' : 'star-empty'}
+            key={star}
+            onClick={() => onChange?.(star)}
+            type="button"
+          >
+            <span aria-hidden="true">★</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
