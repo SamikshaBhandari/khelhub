@@ -194,6 +194,57 @@ export const getBookings = async (_req: AuthRequest, res: Response): Promise<any
     }
 };
 
+export const getReviews = async (_req: AuthRequest, res: Response): Promise<any> => {
+    try {
+        const result = await pool.query(
+            `SELECT r.id, r.rating, r.comment, r.is_hidden, r.created_at,
+                    b.booking_date::text AS booking_date,
+                    u.name AS player_name, u.email AS player_email,
+                    g.name AS ground_name
+             FROM public.reviews r
+             JOIN public.bookings b ON b.id = r.booking_id
+             JOIN public.users u ON u.id = b.user_id
+             JOIN public.grounds g ON g.id = b.ground_id
+             ORDER BY r.created_at DESC, r.id DESC`
+        );
+        return res.status(200).json({ reviews: result.rows });
+    } catch (error) {
+        console.error('Admin Get Reviews Error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const updateReviewVisibility = async (req: AuthRequest, res: Response): Promise<any> => {
+    const reviewId = isValidId(req.params.id);
+    const { isHidden } = req.body ?? {};
+    if (!reviewId) {
+        return res.status(400).json({ error: 'Invalid review ID.' });
+    }
+    if (typeof isHidden !== 'boolean') {
+        return res.status(400).json({ error: 'isHidden must be a boolean.' });
+    }
+
+    try {
+        const result = await pool.query(
+            `UPDATE public.reviews
+             SET is_hidden = $1
+             WHERE id = $2
+             RETURNING id, is_hidden`,
+            [isHidden, reviewId]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Review not found.' });
+        }
+        return res.status(200).json({
+            message: isHidden ? 'Review hidden from public ground pages.' : 'Review is public again.',
+            review: result.rows[0],
+        });
+    } catch (error) {
+        console.error('Admin Update Review Visibility Error:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
 export const cancelBookingAsAdmin = async (req: AuthRequest, res: Response): Promise<any> => {
     const bookingId = isValidId(req.params.id);
     if (!bookingId) {
