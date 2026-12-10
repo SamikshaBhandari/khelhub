@@ -698,10 +698,14 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  color: #e4a834;
+  color: #f5b400;
   font-size: 13px;
   line-height: 1;
   white-space: nowrap;
+}
+
+.star-filled {
+  color: #f5b400;
 }
 
 .star-empty {
@@ -709,17 +713,40 @@ h3 {
 }
 
 .rating-stars-input {
-  gap: 5px;
+  gap: 8px;
+}
+
+.rating-choice {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
 }
 
 .rating-stars-input button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
   border: 0;
-  padding: 2px;
+  min-width: 32px;
+  padding: 3px 4px;
   color: #e4a834;
   background: transparent;
-  font-size: 25px;
   line-height: 1;
   transition: transform 120ms ease;
+}
+
+.rating-stars-input button span {
+  font-size: 25px;
+}
+
+.rating-stars-input button.star-filled span {
+  color: #f5b400;
+  -webkit-text-stroke: 0;
+}
+
+.rating-stars-input button.star-empty span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #cbd4ce;
 }
 
 .rating-stars-input button:hover {

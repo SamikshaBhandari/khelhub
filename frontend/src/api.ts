@@ -132,6 +132,18 @@ export type AdminBooking = {
   can_cancel: boolean;
 };
 
+export type AdminReview = {
+  id: number;
+  rating: number;
+  comment: string | null;
+  is_hidden: boolean;
+  created_at: string;
+  booking_date: string;
+  player_name: string;
+  player_email: string;
+  ground_name: string;
+};
+
 type ApiErrorBody = {
   error?: string;
   message?: string;
