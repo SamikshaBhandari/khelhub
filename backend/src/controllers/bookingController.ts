@@ -2,7 +2,11 @@ import { Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 import { isMissingReviewTable, reviewSchemaSetupMessage } from '../utils/reviewSchemaError.js';
-import { notifyPlayerOfBookingDecision } from '../utils/bookingNotifications.js';
+import {
+    notifyOwnerOfBookingRequest,
+    notifyOwnerOfPlayerCancellation,
+    notifyPlayerOfBookingDecision,
+} from '../utils/bookingNotifications.js';
 
 const isValidDate = (value: unknown): value is string => {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -195,8 +199,11 @@ export const createBooking = async (req: AuthRequest, res: Response): Promise<an
             return res.status(409).json({ error: 'The ground availability or hours changed. Please try again.' });
         }
 
+        const notified = await notifyOwnerOfBookingRequest(result.rows[0].id);
         return res.status(201).json({
-            message: 'Booking request sent. The ground owner must confirm it before it is reserved.',
+            message: notified
+                ? 'Booking request sent. The ground owner must confirm it before it is reserved.'
+                : 'Booking request saved, but the ground owner could not be notified by email.',
             booking: result.rows[0],
         });
     } catch (error: unknown) {
@@ -272,8 +279,11 @@ export const cancelBooking = async (req: AuthRequest, res: Response): Promise<an
             return res.status(404).json({ error: 'Booking not found or it can no longer be cancelled.' });
         }
 
+        const notified = await notifyOwnerOfPlayerCancellation(bookingId);
         return res.status(200).json({
-            message: 'Booking cancelled successfully.',
+            message: notified
+                ? 'Booking cancelled successfully. The ground owner was notified by email.'
+                : 'Booking cancelled successfully, but the ground owner could not be notified by email.',
             booking: result.rows[0],
         });
     } catch (error) {
