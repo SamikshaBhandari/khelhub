@@ -1,0 +1,92 @@
+.footer {
+  display: none;
+}
+
+.footer-brand {
+  font-size: 16px;
+}
+
+.footer-brand .brand-mark {
+  width: 25px;
+  height: 25px;
+  font-size: 14px;
+}
+
+.auth-brand {
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.auth-brand .brand-mark {
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+}
+
+.site-footer {
+  margin: 42px -64px 0;
+  padding: 36px 64px 0;
+  color: #ecf5f0;
+  background: linear-gradient(115deg, #102d28, #16483c);
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1fr);
+  gap: 40px;
+  padding-bottom: 30px;
+}
+
+.footer-brand {
+  color: #f5faf7;
+  font-size: 19px;
+}
+
+.footer-brand > span:last-child > span {
+  color: #b7e47c;
+}
+
+.footer-about p,
+.footer-note p {
+  max-width: 300px;
+  margin: 13px 0 0;
+  color: #bdcec5;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.footer-links {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 11px;
+}
+
+.footer-label {
+  margin-bottom: 3px;
+  color: #b7e47c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.footer-links a {
+  color: #e3eee8;
+  font-size: 11px;
+}
+
+.footer-links a:hover {
+  color: #d7fa6b;
+}
+
+.footer-bottom {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-top: 1px solid #ffffff24;
+  color: #a9beb4;
+  font-size: 9px;
+}
+
