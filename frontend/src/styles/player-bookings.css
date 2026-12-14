@@ -1,0 +1,175 @@
+.compact-empty {
+  min-height: 150px;
+}
+
+.booking-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.booking-row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 13px;
+}
+
+.booking-date-mark {
+  width: 45px;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: var(--green);
+  background: #f0f5eb;
+}
+
+.booking-date-mark b {
+  font: 700 17px 'Space Grotesk', sans-serif;
+}
+
+.booking-date-mark small {
+  font-size: 7px;
+}
+
+.booking-row-main h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.booking-row-main p {
+  margin: 0;
+  color: #849087;
+  font-size: 9px;
+}
+
+.booking-tags {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.status-tag {
+  border-radius: 10px;
+  padding: 3px 7px;
+  color: #466b3d;
+  background: #eff7e9;
+  font-size: 8px;
+  text-transform: capitalize;
+}
+
+.status-cancelled {
+  color: #8c5048;
+  background: #fbefed;
+}
+
+.status-payment {
+  color: #67736a;
+  background: #f0f2ef;
+}
+
+.booking-row-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 8px;
+}
+
+.booking-row-actions b {
+  color: var(--green);
+  font-size: 11px;
+}
+
+.cancel-link {
+  color: #a44f41;
+  font-size: 9px;
+}
+
+.review-link {
+  border: 0;
+  padding: 0;
+  color: #147457;
+  background: transparent;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.review-link:hover {
+  text-decoration: underline;
+}
+
+.review-editor {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+
+.review-editor-heading,
+.review-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.review-editor-heading > div {
+  display: grid;
+  gap: 3px;
+}
+
+.review-editor-heading b {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.review-editor-heading small,
+.review-editor-footer > small {
+  color: #849087;
+  font-size: 9px;
+}
+
+.review-rating-label,
+.review-comment-label {
+  color: #4a584f;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.review-editor .rating-stars-input {
+  justify-self: start;
+}
+
+.review-comment-label {
+  display: grid;
+  gap: 7px;
+}
+
+.review-comment-label textarea {
+  width: 100%;
+  border: 1px solid #dfe5dd;
+  border-radius: 4px;
+  padding: 9px 10px;
+  outline-color: #6c9e54;
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.page-notice {
+  margin-top: 18px;
+}
+
+.bookings-shortcut {
+  margin-top: 10px;
+}
+
