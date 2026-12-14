@@ -1,0 +1,54 @@
+.admin-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+
+.admin-tab {
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 0 12px;
+  color: #64736a;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-tab.is-selected {
+  border-color: #d3e6dc;
+  color: var(--green);
+  background: #eff7f2;
+}
+
+.admin-refresh {
+  margin-left: auto;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.panel-heading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -.7px;
+}
+
+.panel-count {
+  color: #7b887e;
+  font-size: 11px;
+}
+
