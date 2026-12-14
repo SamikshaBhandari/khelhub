@@ -1,0 +1,60 @@
+.account-sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  margin-top: 20px;
+}
+
+.profile-role-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 15px 0 2px;
+}
+
+.profile-role-tag,
+.profile-verified {
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.profile-role-tag {
+  color: #155e4b;
+  background: #e8f4ee;
+}
+
+.profile-verified {
+  color: #65756d;
+  background: #f0f3f1;
+}
+
+.account-password-form {
+  align-self: start;
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+
+.account-password-form h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.account-delete-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.account-delete-section h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.account-delete-section p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
