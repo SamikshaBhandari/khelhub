@@ -217,7 +217,6 @@ export const verifyEmail = async (req: Request, res: Response): Promise<any> => 
             return res.status(400).json({ error: 'This code has expired. Request a new verification code.' });
         }
 
-        // Update user as verified and clear verification token
         await pool.query(
             `UPDATE users
              SET is_verified = TRUE,
@@ -259,7 +258,6 @@ export const login = async (req: Request, res: Response): Promise<any> => {
 
         const user = userResult.rows[0];
 
-        // Check if email is verified before logging in
         if (!user.is_verified) {
             return res.status(403).json({ error: 'Please verify your email before logging in!' });
         }

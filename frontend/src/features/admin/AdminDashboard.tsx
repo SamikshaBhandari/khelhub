@@ -79,8 +79,6 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
   }, [tab, token]);
 
   useEffect(() => {
-    // Load the selected management section.
-    // oxlint-disable-next-line react/set-state-in-effect
     void loadData();
   }, [loadData]);
 

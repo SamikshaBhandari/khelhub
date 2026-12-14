@@ -40,8 +40,7 @@ export function PlayerAccountDashboard({
   }, [token]);
 
   useEffect(() => {
-    // Load the signed-in player's bookings when the dashboard mounts.
-    // oxlint-disable-next-line react/set-state-in-effect
+
     void loadBookings();
   }, [loadBookings]);
 
@@ -146,80 +145,80 @@ export function PlayerAccountDashboard({
       </div>
 
       {section === 'bookings' ? (
-      <section className="dashboard-panel" id="player-bookings" aria-labelledby="player-bookings-title">
-        <div className="panel-heading">
-          <div><p className="eyebrow">YOUR GAME SCHEDULE</p><h2 id="player-bookings-title">My bookings</h2></div>
-          <button className="button button-outline button-small" disabled={loading} onClick={() => void loadBookings()}>
-            Refresh
-          </button>
-        </div>
-        {loading ? (
-          <div className="loading-state"><span className="spinner" /> Loading bookings…</div>
-        ) : bookings.length === 0 ? (
-          <div className="empty-state compact-empty">
-            <h3>No bookings yet</h3>
-            <p>Explore grounds and book a time to see your game schedule here.</p>
+        <section className="dashboard-panel" id="player-bookings" aria-labelledby="player-bookings-title">
+          <div className="panel-heading">
+            <div><p className="eyebrow">YOUR GAME SCHEDULE</p><h2 id="player-bookings-title">My bookings</h2></div>
+            <button className="button button-outline button-small" disabled={loading} onClick={() => void loadBookings()}>
+              Refresh
+            </button>
           </div>
-        ) : (
-          <div className="booking-list">
-            {bookings.map((booking) => (
-              <article className="booking-row" key={booking.id}>
-                <div className="booking-date-mark">
-                  <b>{booking.booking_date.slice(8, 10)}</b>
-                  <small>{booking.booking_date.slice(5, 7)}/{booking.booking_date.slice(0, 4)}</small>
-                </div>
-                <div className="booking-row-main">
-                  <h3>{booking.ground_name}</h3>
-                  <p>{booking.location} · {formatTime(booking.start_time)}–{formatTime(booking.end_time)}</p>
-                  <div className="booking-tags">
-                    <span className={`status-tag status-${booking.booking_status}`}>{booking.booking_status}</span>
-                    <span className="status-tag status-payment">{booking.payment_status}</span>
+          {loading ? (
+            <div className="loading-state"><span className="spinner" /> Loading bookings…</div>
+          ) : bookings.length === 0 ? (
+            <div className="empty-state compact-empty">
+              <h3>No bookings yet</h3>
+              <p>Explore grounds and book a time to see your game schedule here.</p>
+            </div>
+          ) : (
+            <div className="booking-list">
+              {bookings.map((booking) => (
+                <article className="booking-row" key={booking.id}>
+                  <div className="booking-date-mark">
+                    <b>{booking.booking_date.slice(8, 10)}</b>
+                    <small>{booking.booking_date.slice(5, 7)}/{booking.booking_date.slice(0, 4)}</small>
                   </div>
-                </div>
-                <div className="booking-row-actions">
-                  <b>Rs. {Number(booking.price_at_booking).toLocaleString()}</b>
-                  {booking.can_review === true && (
-                    <button className="review-link" onClick={() => openReviewEditor(booking)}>
-                      {booking.review_id ? 'Edit review' : 'Rate & review'}
-                    </button>
-                  )}
-                  {booking.booking_status !== 'cancelled' && booking.payment_status !== 'paid' && (
-                    <button className="cancel-link" disabled={busy} onClick={() => void cancelBooking(booking.id)}>
-                      Cancel
-                    </button>
-                  )}
-                </div>
-                {reviewBooking?.id === booking.id && (
-                  <form className="review-editor" onSubmit={(event) => void saveReview(event)}>
-                    <div className="review-editor-heading">
-                      <div><b>{booking.review_id ? 'Update your review' : 'How was your game?'}</b><small>{booking.ground_name}</small></div>
-                      <button type="button" className="text-button" onClick={() => setReviewBooking(null)}>Close</button>
+                  <div className="booking-row-main">
+                    <h3>{booking.ground_name}</h3>
+                    <p>{booking.location} · {formatTime(booking.start_time)}–{formatTime(booking.end_time)}</p>
+                    <div className="booking-tags">
+                      <span className={`status-tag status-${booking.booking_status}`}>{booking.booking_status}</span>
+                      <span className="status-tag status-payment">{booking.payment_status}</span>
                     </div>
-                    <label className="review-rating-label">Your rating</label>
-                    <RatingStars rating={reviewRating} interactive onChange={setReviewRating} />
-                    <label className="review-comment-label">
-                      Review <span className="optional-label">Optional · up to 1000 characters</span>
-                      <textarea
-                        maxLength={1000}
-                        rows={3}
-                        placeholder="Share a helpful note about the ground, facilities, or overall experience."
-                        value={reviewComment}
-                        onChange={(event) => setReviewComment(event.target.value)}
-                      />
-                    </label>
-                    <div className="review-editor-footer">
-                      <small>{reviewComment.length}/1000</small>
-                      <button className="button button-primary button-small" disabled={busy}>
-                        {busy ? 'Saving…' : 'Submit review'}
+                  </div>
+                  <div className="booking-row-actions">
+                    <b>Rs. {Number(booking.price_at_booking).toLocaleString()}</b>
+                    {booking.can_review === true && (
+                      <button className="review-link" onClick={() => openReviewEditor(booking)}>
+                        {booking.review_id ? 'Edit review' : 'Rate & review'}
                       </button>
-                    </div>
-                  </form>
-                )}
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+                    )}
+                    {booking.booking_status !== 'cancelled' && booking.payment_status !== 'paid' && (
+                      <button className="cancel-link" disabled={busy} onClick={() => void cancelBooking(booking.id)}>
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                  {reviewBooking?.id === booking.id && (
+                    <form className="review-editor" onSubmit={(event) => void saveReview(event)}>
+                      <div className="review-editor-heading">
+                        <div><b>{booking.review_id ? 'Update your review' : 'How was your game?'}</b><small>{booking.ground_name}</small></div>
+                        <button type="button" className="text-button" onClick={() => setReviewBooking(null)}>Close</button>
+                      </div>
+                      <label className="review-rating-label">Your rating</label>
+                      <RatingStars rating={reviewRating} interactive onChange={setReviewRating} />
+                      <label className="review-comment-label">
+                        Review <span className="optional-label">Optional · up to 1000 characters</span>
+                        <textarea
+                          maxLength={1000}
+                          rows={3}
+                          placeholder="Share a helpful note about the ground, facilities, or overall experience."
+                          value={reviewComment}
+                          onChange={(event) => setReviewComment(event.target.value)}
+                        />
+                      </label>
+                      <div className="review-editor-footer">
+                        <small>{reviewComment.length}/1000</small>
+                        <button className="button button-primary button-small" disabled={busy}>
+                          {busy ? 'Saving…' : 'Submit review'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       ) : (
         <section className="dashboard-panel" id="player-reviews" aria-labelledby="player-reviews-title">
           <div className="panel-heading">
