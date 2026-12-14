@@ -1,0 +1,59 @@
+
+.login-modal {
+  width: min(540px, 100%);
+  padding: 33px;
+}
+
+.login-modal h2,
+.bookings-modal h2 {
+  font-size: 25px;
+}
+
+.login-subtitle {
+  margin: 8px 0 21px;
+  color: #818c83;
+  font-size: 12px;
+}
+
+.login-form {
+  display: grid;
+  gap: 14px;
+}
+
+.login-form label {
+  display: grid;
+  gap: 7px;
+  color: #4a584f;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.login-form input {
+  width: 100%;
+  height: 43px;
+  border: 1px solid #dfe5dd;
+  border-radius: 4px;
+  padding: 0 11px;
+  outline-color: #6c9e54;
+  color: var(--ink);
+  background: #fff;
+  font-size: 12px;
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.login-hint {
+  margin: 16px 0 0;
+  color: #8c968e;
+  font-size: 10px;
+  text-align: center;
+}
+
+.bookings-modal {
+  width: min(900px, 100%);
+  padding: 32px;
+}
+
