@@ -1,0 +1,76 @@
+.notice,
+.alert {
+  margin: 0 0 16px;
+  border-radius: 4px;
+  padding: 11px 13px;
+  font-size: 12px;
+}
+
+.notice {
+  border: 1px solid #d8e9c4;
+  color: #315d30;
+  background: #f1f8e9;
+}
+
+.alert-error {
+  border: 1px solid #f0d1cc;
+  color: #923e32;
+  background: #fff4f1;
+}
+
+.detail-page-card,
+.login-modal,
+.bookings-modal {
+  width: min(760px, 100%);
+  position: relative;
+  overflow: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.standalone-shell {
+  max-width: none;
+  padding: 0;
+}
+
+.app-shell.standalone-shell {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.standalone-page {
+  min-height: 100vh;
+  padding: 48px 24px 70px;
+  background: #f5f8f6;
+}
+
+.auth-page {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.auth-page-card {
+  width: min(540px, 100%);
+  max-height: none;
+  overflow: visible;
+  border: 1px solid #e4ebe7;
+  border-radius: 10px;
+  padding: 34px;
+  box-shadow: 0 12px 35px #173b2c0d;
+}
+
+.account-page {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.account-page-card {
+  width: min(900px, 100%);
+  max-height: none;
+  overflow: visible;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 35px #173b2c0d;
+}
+
