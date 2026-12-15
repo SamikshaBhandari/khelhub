@@ -1,0 +1,274 @@
+.owner-ground-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.owner-ground-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.owner-ground-art {
+  height: 110px;
+  position: relative;
+  overflow: hidden;
+}
+
+.owner-ground-art img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.availability-pill {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  border-radius: 20px;
+  padding: 5px 9px;
+  background: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.availability-pill.is-open {
+  color: #327044;
+}
+
+.availability-pill.is-closed {
+  color: #8c5048;
+}
+
+.owner-ground-body {
+  padding: 14px;
+}
+
+.owner-ground-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.owner-ground-body h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.owner-ground-body > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.owner-ground-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 13px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+  color: #68766d;
+  font-size: 10px;
+}
+
+.ground-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 22px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.owner-ground-form-panel {
+  width: min(100%, 980px);
+  max-width: 980px;
+  margin-right: 0;
+  margin-left: 0;
+  padding: 17px 19px;
+}
+
+.owner-ground-form-panel .panel-heading {
+  margin-bottom: 12px;
+}
+
+.owner-ground-form {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+  max-width: none;
+  margin: 0;
+}
+
+.owner-ground-form label {
+  gap: 4px;
+  font-size: 10px;
+}
+
+.owner-ground-form input:not([type="checkbox"]) {
+  min-height: 34px;
+  padding: 6px 8px;
+}
+
+.owner-ground-form textarea {
+  min-height: 50px;
+  padding: 6px 8px;
+}
+
+@media (max-width: 1000px) {
+  .owner-ground-form-panel {
+    width: 100%;
+  }
+
+  .owner-ground-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ground-form label {
+  display: grid;
+  gap: 7px;
+  color: #4a584f;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ground-form input:not([type="checkbox"]),
+.ground-form textarea {
+  width: 100%;
+  min-height: 41px;
+  border: 1px solid #dfe5dd;
+  border-radius: 4px;
+  padding: 9px 11px;
+  outline-color: #6c9e54;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.ground-form textarea {
+  resize: vertical;
+}
+
+.wide-field {
+  grid-column: 1 / -1;
+}
+
+.ground-form .checkbox-field {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+}
+
+.checkbox-field input {
+  accent-color: var(--green);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid #edf0eb;
+  padding: 12px 10px;
+  vertical-align: middle;
+}
+
+.data-table th {
+  color: #728078;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.data-table td {
+  color: #36443b;
+}
+
+.data-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #859087;
+  font-size: 9px;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.request-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.request-card {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 16px;
+}
+
+.request-avatar {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--green);
+  background: #edf4e8;
+  font: 700 18px 'Space Grotesk', sans-serif;
+}
+
+.request-info h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.request-info p {
+  margin: 3px 0;
+  color: #78847b;
+  font-size: 10px;
+}
+
+.request-info small {
+  display: block;
+  margin-top: 7px;
+  color: #9aa39c;
+  font-size: 9px;
+}
+
+.request-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.reject-button {
+  color: #94483e;
+}
+
