@@ -1,0 +1,323 @@
+@media (max-width: 1000px) {
+  .app-shell {
+    padding: 0 35px;
+  }
+
+  .site-footer {
+    margin-right: -35px;
+    margin-left: -35px;
+    padding-right: 35px;
+    padding-left: 35px;
+  }
+
+  .ground-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-ground-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    min-height: 410px;
+  }
+
+  .hero-art {
+    height: 305px;
+  }
+}
+
+@media (max-width: 650px) {
+  .app-shell {
+    padding: 0 19px;
+  }
+
+  .topbar {
+    min-height: 68px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .primary-nav {
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+  }
+
+  .primary-nav .nav-link {
+    min-height: 36px;
+    font-size: 10px;
+  }
+
+  .account-actions {
+    justify-content: space-between;
+  }
+
+  .profile-summary {
+    display: none;
+  }
+
+  .hero {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    padding: 49px 0 43px;
+  }
+
+  .hero-copy {
+    padding: 0;
+  }
+
+  .hero h1 {
+    font-size: clamp(42px, 13vw, 57px);
+    letter-spacing: -3.8px;
+  }
+
+  .hero-art {
+    height: 250px;
+    margin: 34px 0 0;
+  }
+
+  .hero-index {
+    bottom: 13px;
+  }
+
+  .search-section {
+    padding: 48px 0;
+  }
+
+  .section-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .section-heading h2 {
+    font-size: 29px;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .ground-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .steps-strip {
+    grid-template-columns: 1fr;
+    padding: 7px 0;
+  }
+
+  .steps-strip > div {
+    min-height: 65px;
+    padding-left: 8px;
+  }
+
+  .steps-strip > div + div {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .site-footer {
+    margin: 34px -19px 0;
+    padding: 28px 19px 0;
+  }
+
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 18px;
+  }
+
+  .footer-about {
+    grid-column: 1 / -1;
+  }
+
+  .footer-bottom {
+    min-height: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0;
+    font-size: 8px;
+  }
+
+  .detail-content,
+  .bookings-modal {
+    padding: 22px 18px;
+  }
+
+  .detail-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .slot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .booking-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .booking-footer .button {
+    width: 100%;
+  }
+
+  .login-modal {
+    padding: 27px 21px;
+  }
+
+  .auth-page-card {
+    padding: 23px 20px;
+  }
+
+  .dashboard-page {
+    padding-top: 24px;
+  }
+
+  .dashboard-hero {
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 25px 20px;
+  }
+
+  .dashboard-hero > div:first-child {
+    flex-basis: 100%;
+  }
+
+  .dashboard-stat {
+    min-width: auto;
+    flex: 1;
+    border-left: 0;
+    border-top: 1px solid #ffffff3d;
+    padding: 12px 0 0;
+  }
+
+  .dashboard-panel {
+    padding: 18px 14px;
+  }
+
+  .owner-ground-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ground-form {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .owner-ground-form-panel {
+    padding: 18px 14px;
+  }
+
+  .owner-ground-form {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .review-invite-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .wide-field,
+  .ground-form .checkbox-field {
+    grid-column: auto;
+  }
+
+  .account-sections {
+    grid-template-columns: 1fr;
+  }
+
+  .account-password-form {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+    padding: 20px 0 0;
+  }
+
+  .owner-callout,
+  .pending-banner {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 17px;
+  }
+
+  .request-card {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .request-actions {
+    grid-column: 2;
+  }
+
+  .booking-row {
+    grid-template-columns: 43px 1fr;
+  }
+
+  .booking-row-actions {
+    grid-column: 2;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .account-actions .button {
+    min-height: 35px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .request-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-shell {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .site-footer {
+    margin-right: -14px;
+    margin-left: -14px;
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .login-modal {
+    padding: 24px 17px;
+  }
+
+  .auth-page-card {
+    padding: 20px 16px;
+  }
+
+  .auth-field-grid {
+    gap: 10px 9px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
