@@ -230,7 +230,7 @@ export function AuthDialog({ initialMode, initialNotice = '', onClose, onLoggedI
                 aria-pressed={accountType === 'player'}
                 onClick={() => setAccountType('player')}
               >
-                <span className="role-icon" aria-hidden="true">♟</span>
+                <span className="role-icon role-icon-player" aria-hidden="true" />
                 <span className="role-copy"><strong>Player</strong><small>Book futsal grounds</small></span>
               </button>
               <button
@@ -239,7 +239,7 @@ export function AuthDialog({ initialMode, initialNotice = '', onClose, onLoggedI
                 aria-pressed={accountType === 'owner'}
                 onClick={() => setAccountType('owner')}
               >
-                <span className="role-icon role-icon-building" aria-hidden="true">▥</span>
+                <span className="role-icon role-icon-building" aria-hidden="true" />
                 <span className="role-copy"><strong>Venue owner</strong><small>Requires approval</small></span>
               </button>
             </div>
