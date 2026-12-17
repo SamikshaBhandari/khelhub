@@ -1,3 +1,5 @@
+import { FiArrowUp } from 'react-icons/fi';
+
 type SiteFooterProps = {
   role: string | null;
 };
@@ -37,7 +39,7 @@ export function SiteFooter({ role }: SiteFooterProps) {
         <div className="footer-links">
           <span className="footer-label">QUICK LINK</span>
           <a href={destination}>{actionLabel}</a>
-          <a href="#top">Back to top ↑</a>
+          <a href="#top">Back to top <FiArrowUp aria-hidden="true" /></a>
         </div>
         <div className="footer-note">
           <span className="footer-label">MADE FOR THE GAME</span>

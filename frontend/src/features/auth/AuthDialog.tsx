@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react';
+import { FiArrowLeft } from 'react-icons/fi';
 import { apiRequest } from '../../api';
 import type { User } from '../../api';
 
@@ -206,7 +207,7 @@ export function AuthDialog({ initialMode, initialNotice = '', onClose, onLoggedI
     <main className="standalone-page auth-page">
       <section className={`login-modal auth-modal auth-page-card auth-${mode}`} aria-labelledby="auth-title">
         <button type="button" className="auth-back" onClick={onClose}>
-          <span aria-hidden="true">←</span> Back to Home page
+          <FiArrowLeft aria-hidden="true" /> Back to Home page
         </button>
         <div className="auth-heading">
           <div className="brand auth-brand" aria-label="KhelHub">

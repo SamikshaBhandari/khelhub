@@ -1,3 +1,6 @@
+import { FaStar } from 'react-icons/fa';
+import { FiStar } from 'react-icons/fi';
+
 type RatingStarsProps = {
   rating: number;
   interactive?: boolean;
@@ -9,7 +12,9 @@ export function RatingStars({ rating, interactive = false, onChange }: RatingSta
     return (
       <span className="rating-stars" role="img" aria-label={`${rating} out of 5 stars`}>
         {[1, 2, 3, 4, 5].map((star) => (
-          <span className={star <= rating ? 'star-filled' : 'star-empty'} key={star}>★</span>
+          <span className={star <= rating ? 'star-filled' : 'star-empty'} key={star}>
+            {star <= rating ? <FaStar aria-hidden="true" /> : <FiStar aria-hidden="true" />}
+          </span>
         ))}
       </span>
     );
@@ -27,7 +32,9 @@ export function RatingStars({ rating, interactive = false, onChange }: RatingSta
             onClick={() => onChange?.(star)}
             type="button"
           >
-            <span aria-hidden="true">★</span>
+            {star <= rating
+              ? <FaStar aria-hidden="true" />
+              : <FiStar aria-hidden="true" />}
           </button>
         ))}
       </div>

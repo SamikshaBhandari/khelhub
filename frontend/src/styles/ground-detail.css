@@ -28,6 +28,11 @@
   color: var(--green);
 }
 
+.page-back-link > svg {
+  width: 14px;
+  height: 14px;
+}
+
 .detail-banner {
   height: 218px;
 }

@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react';
+import { FiArrowLeft } from 'react-icons/fi';
 import { apiRequest, authHeaders } from '../../api';
 import type { Profile, User } from '../../api';
 
@@ -115,7 +116,7 @@ export function AccountDialog({ token, user, onClose, onUserUpdated, onAccountDe
   return (
     <main className="standalone-page account-page">
       <button type="button" className="page-back-link" onClick={onClose}>
-        <span aria-hidden="true">←</span> Back to dashboard
+        <FiArrowLeft aria-hidden="true" /> Back to dashboard
       </button>
       <section className="bookings-modal account-modal account-page-card" aria-labelledby="account-title">
         <p className="eyebrow">ACCOUNT SETTINGS</p>

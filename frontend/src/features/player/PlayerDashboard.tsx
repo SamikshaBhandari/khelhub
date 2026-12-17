@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  FiArrowDown,
+  FiArrowLeft,
+  FiArrowRight,
+  FiArrowUpRight,
+  FiMapPin,
+  FiSearch,
+} from 'react-icons/fi';
+import { GiSoccerBall } from 'react-icons/gi';
+import { FaStar } from 'react-icons/fa';
+import {
   apiRequest,
   assetUrl,
   authHeaders,
@@ -154,7 +164,7 @@ export function PlayerDashboard({
             <p className="hero-description">
               Discover sports grounds nearby, check their status, and book an available time.
             </p>
-            <a className="button button-primary hero-cta" href="#grounds">Explore grounds <span aria-hidden="true">↓</span></a>
+            <a className="button button-primary hero-cta" href="#grounds">Explore grounds <FiArrowDown aria-hidden="true" /></a>
           </div>
           <div className="hero-art" aria-label="Sports court illustration">
             <div className="stadium-glow" />
@@ -163,10 +173,10 @@ export function PlayerDashboard({
               <div className="stadium-circle" />
               <div className="stadium-box left-box" />
               <div className="stadium-box right-box" />
-              <span className="stadium-ball">●</span>
+              <span className="stadium-ball"><GiSoccerBall aria-hidden="true" /></span>
             </div>
             <span className="art-tag tag-top">BOOK YOUR SLOT</span>
-            <span className="art-tag tag-bottom">PLAY MORE <b>★</b></span>
+            <span className="art-tag tag-bottom">PLAY MORE <b><FaStar aria-hidden="true" /></b></span>
           </div>
           <div className="hero-index"><span>01</span> / FIND YOUR GAME</div>
         </section>
@@ -181,7 +191,7 @@ export function PlayerDashboard({
               <h2>Sports grounds</h2>
             </div>
             <label className="search-box">
-              <span className="search-icon" aria-hidden="true">⌕</span>
+              <FiSearch className="search-icon" aria-hidden="true" />
               <input
                 type="search"
                 value={search}
@@ -201,7 +211,7 @@ export function PlayerDashboard({
             <div className="loading-state"><span className="spinner" /> Loading grounds…</div>
           ) : grounds.length === 0 ? (
             <div className="empty-state">
-              <span className="empty-icon">⌕</span>
+              <FiSearch className="empty-icon" aria-hidden="true" />
               <h3>No grounds found</h3>
               <p>Try searching for a different name or location.</p>
             </div>
@@ -231,13 +241,13 @@ export function PlayerDashboard({
                       <span className={`availability-pill ${ground.is_available ? 'is-open' : 'is-closed'}`}>
                         {ground.is_available ? 'Listed' : 'Not listed'}
                       </span>
-                      <span className="photo-open">View details <b>↗</b></span>
+                      <span className="photo-open">View details <b><FiArrowUpRight aria-hidden="true" /></b></span>
                     </button>
                     <div className="ground-info">
                       <div className="ground-title-row">
                         <div>
                           <h3>{ground.name}</h3>
-                          <p className="ground-location"><span aria-hidden="true">⌖</span> {ground.location}</p>
+                          <p className="ground-location"><FiMapPin aria-hidden="true" /> {ground.location}</p>
                           {reviewCount > 0 ? (
                             <div className="ground-rating">
                               <RatingStars rating={Math.round(Number(ground.average_rating ?? 0))} />
@@ -248,14 +258,14 @@ export function PlayerDashboard({
                             <p className="no-rating">No reviews yet</p>
                           )}
                         </div>
-                        <span className="ground-arrow" aria-hidden="true">↗</span>
+                        <FiArrowUpRight className="ground-arrow" aria-hidden="true" />
                       </div>
                       <div className="ground-card-footer">
                         <span className="ground-hours">{formatTime(ground.opening_time)}–{formatTime(ground.closing_time)}</span>
                         <span className="ground-price">Rs. {Number(ground.price_per_hour).toLocaleString()}<small> / hr</small></span>
                       </div>
                       <button className="card-book-link" onClick={() => openGround(ground)}>
-                        Check availability <span aria-hidden="true">→</span>
+                        Check availability <FiArrowRight aria-hidden="true" />
                       </button>
                     </div>
                   </article>
@@ -289,7 +299,7 @@ export function PlayerDashboard({
       {selectedGround && (
         <main className="ground-detail-page">
           <button type="button" className="page-back-link" onClick={closeDetails}>
-            <span aria-hidden="true">←</span> Back to grounds
+            <FiArrowLeft aria-hidden="true" /> Back to grounds
           </button>
           <section className="detail-page-card" aria-labelledby="detail-title">
             <div className={`detail-banner photo-${selectedGround.id % 4}`}>
@@ -310,7 +320,7 @@ export function PlayerDashboard({
                 <div>
                   <p className="eyebrow">GROUND DETAILS</p>
                   <h2 id="detail-title">{selectedGround.name}</h2>
-                  <p className="ground-location"><span aria-hidden="true">⌖</span> {selectedGround.location}</p>
+                  <p className="ground-location"><FiMapPin aria-hidden="true" /> {selectedGround.location}</p>
                 </div>
                 <strong className="detail-price">Rs. {Number(selectedGround.price_per_hour).toLocaleString()}<small> / hour</small></strong>
               </div>
@@ -416,7 +426,7 @@ export function PlayerDashboard({
                   </button>
                 ) : (
                   <button className="button button-primary" disabled={!selectedTime || slotsLoading} onClick={() => void handleBooking()}>
-                    {token ? 'Request booking' : 'Sign in to book'} <span aria-hidden="true">→</span>
+                    {token ? 'Request booking' : 'Sign in to book'} <FiArrowRight aria-hidden="true" />
                   </button>
                 )}
               </div>
