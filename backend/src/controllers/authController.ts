@@ -142,7 +142,7 @@ export const register = async (req: Request, res: Response): Promise<any> => {
              )
              VALUES (
                 $1, $2, $3, $4, $5, $6, $7, $8,
-                CURRENT_TIMESTAMP + INTERVAL '15 minutes', CURRENT_TIMESTAMP
+                CURRENT_TIMESTAMP + INTERVAL '1 minute', CURRENT_TIMESTAMP
              )
              RETURNING id, name, email, phone, address, role, is_verified, created_at`,
             [
@@ -528,7 +528,7 @@ export const resendVerificationCode = async (req: Request, res: Response): Promi
         const result = await pool.query(
             `UPDATE users
              SET verification_token = $1,
-                 verification_expires_at = CURRENT_TIMESTAMP + INTERVAL '15 minutes',
+                 verification_expires_at = CURRENT_TIMESTAMP + INTERVAL '1 minute',
                  verification_sent_at = CURRENT_TIMESTAMP
              WHERE LOWER(email) = $2
                AND is_verified = FALSE
@@ -544,7 +544,7 @@ export const resendVerificationCode = async (req: Request, res: Response): Promi
             await sendEmail(
                 user.email,
                 'KhelHub Email Verification OTP',
-                `Hello ${user.name},\n\nYour new OTP for KhelHub account verification is: ${code}\n\nThis code expires in 15 minutes.`
+                `Hello ${user.name},\n\nYour new OTP for KhelHub account verification is: ${code}\n\nThis code expires in 1 minute.`
             );
         }
         return res.status(200).json({ message: genericMessage });
