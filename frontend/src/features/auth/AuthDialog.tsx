@@ -81,6 +81,7 @@ export function AuthDialog({ initialMode, initialNotice = '', onClose, onLoggedI
         body: JSON.stringify({ email, otp }),
       });
       setMode('login');
+      setPassword('');
       setSuccess(result.message);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'We could not verify your email.');
