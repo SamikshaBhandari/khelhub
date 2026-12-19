@@ -2,7 +2,7 @@ import { Response } from 'express';
 import pool from '../config/db.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 
-// Get logged-in user's profile
+// Get logged-in user profile
 export const getProfile = async (req: AuthRequest, res: Response): Promise<any> => {
     try {
         const userId = req.user?.id;
@@ -23,7 +23,7 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<any> 
     }
 };
 
-// Update logged-in user's profile
+// Update logged-in user profile
 export const updateProfile = async (req: AuthRequest, res: Response): Promise<any> => {
     try {
         const userId = req.user?.id;
@@ -78,7 +78,7 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<an
     }
 };
 
-// Delete logged-in user's account
+// Delete logged-in user account
 export const deleteProfile = async (req: AuthRequest, res: Response): Promise<any> => {
     if (req.user?.role === 'admin') {
         return res.status(409).json({
