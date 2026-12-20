@@ -51,7 +51,7 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<an
         }
 
         const result = await pool.query(
-            `UPDATE users 
+            `UPDATE users
              SET name = CASE WHEN $1::boolean THEN $2::text ELSE name END,
                  phone = CASE WHEN $3::boolean THEN NULLIF(BTRIM($4::text), '') ELSE phone END,
                  address = CASE WHEN $5::boolean THEN NULLIF(BTRIM($6::text), '') ELSE address END
