@@ -230,11 +230,11 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
       <section className="dashboard-hero owner-hero">
         <div>
           <p className="eyebrow">VENUE MANAGEMENT</p>
-          <h1>Owner dashboard</h1>
-          <p>Manage your futsal grounds, schedules, and on-site bookings.</p>
+          <h1>Venue Owner Dashboard</h1>
+          <p>Efficiently manage your futsal venues, availability, and incoming booking requests.</p>
         </div>
-        <div className="dashboard-stat"><b>{visibleGrounds.length}</b><span>Grounds</span></div>
-        <div className="dashboard-stat"><b>{visibleBookings.filter((booking) => booking.booking_status !== 'cancelled').length}</b><span>Active bookings</span></div>
+        <div className="dashboard-stat"><b>{visibleGrounds.length}</b><span>Active Venues</span></div>
+        <div className="dashboard-stat"><b>{visibleBookings.filter((booking) => booking.booking_status !== 'cancelled').length}</b><span>Pending Requests</span></div>
       </section>
 
       {notice && <div className="notice" role="status">{notice}</div>}
@@ -246,8 +246,8 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
         <>
           <section className="dashboard-panel" aria-labelledby="grounds-title">
             <div className="panel-heading">
-              <div><p className="eyebrow">YOUR VENUES</p><h2 id="grounds-title">Grounds</h2></div>
-              <span className="panel-count">{visibleGrounds.length} total</span>
+              <div><p className="eyebrow">YOUR VENUES</p><h2 id="grounds-title">Registered Venues</h2></div>
+              <span className="panel-count">{visibleGrounds.length} venues listed</span>
             </div>
             {visibleGrounds.length ? (
               <div className="owner-ground-grid">
@@ -293,30 +293,30 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
                 ))}
               </div>
             ) : (
-              <div className="empty-state compact-empty"><h3>No grounds listed yet</h3><p>Add your first venue using the form below.</p></div>
+              <div className="empty-state compact-empty"><h3>No venues registered</h3><p>Get started by listing your first futsal venue using the form below.</p></div>
             )}
           </section>
 
           <section className="dashboard-panel owner-ground-form-panel" id="ground-form" aria-labelledby="ground-form-title">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">{editingId === null ? 'ADD A VENUE' : `EDITING GROUND #${editingId}`}</p>
-                <h2 id="ground-form-title">{editingId === null ? 'List a ground' : 'Update ground'}</h2>
+                <p className="eyebrow">{editingId === null ? 'ADD A VENUE' : `EDITING VENUE #${editingId}`}</p>
+                <h2 id="ground-form-title">{editingId === null ? 'Register New Venue' : 'Update Venue Details'}</h2>
               </div>
               {editingId !== null && <button className="text-button" onClick={resetForm}>Cancel editing</button>}
             </div>
             <form className="ground-form owner-ground-form" onSubmit={(event) => void saveGround(event)}>
-              <label>Ground name<input required value={form.name} onChange={(event) => updateForm('name', event.target.value)} /></label>
+              <label>Venue Name<input required value={form.name} onChange={(event) => updateForm('name', event.target.value)} /></label>
               <label>Location<input required value={form.location} onChange={(event) => updateForm('location', event.target.value)} /></label>
               <label>Price per hour (Rs.)<input type="number" min="0" step="0.01" required value={form.pricePerHour} onChange={(event) => updateForm('pricePerHour', event.target.value)} /></label>
-              <label>Opening time<input type="time" step="3600" required value={form.openingTime} onChange={(event) => updateForm('openingTime', event.target.value)} /></label>
-              <label>Closing time<input type="time" step="3600" required value={form.closingTime} onChange={(event) => updateForm('closingTime', event.target.value)} /></label>
+              <label>Opening Time<input type="time" step="3600" required value={form.openingTime} onChange={(event) => updateForm('openingTime', event.target.value)} /></label>
+              <label>Closing Time<input type="time" step="3600" required value={form.closingTime} onChange={(event) => updateForm('closingTime', event.target.value)} /></label>
               <label>Map URL <span className="optional-label">Optional</span><input type="url" value={form.mapUrl} onChange={(event) => updateForm('mapUrl', event.target.value)} /></label>
               <label>Facilities <span className="optional-label">One per line</span><textarea rows={2} value={form.facilities} onChange={(event) => updateForm('facilities', event.target.value)} /></label>
-              <label>Venue rules <span className="optional-label">Optional</span><textarea rows={2} value={form.rules} onChange={(event) => updateForm('rules', event.target.value)} /></label>
+              <label>Venue Rules <span className="optional-label">Optional</span><textarea rows={2} value={form.rules} onChange={(event) => updateForm('rules', event.target.value)} /></label>
               <label>Description <span className="optional-label">Optional</span><textarea rows={2} value={form.description} onChange={(event) => updateForm('description', event.target.value)} /></label>
               <label className="wide-field">
-                Ground photos <span className="optional-label">Upload up to 5 JPEG, PNG, or WebP images (5 MB each)</span>
+                Venue Photos <span className="optional-label">Upload up to 5 JPEG, PNG, or WebP images (5 MB each)</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -326,14 +326,14 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
                 />
                 {uploadingImages && <span className="field-hint">Uploading images…</span>}
                 <span className="field-hint">You can also paste existing image URLs below, one per line.</span>
-                <textarea rows={2} aria-label="Ground image URLs" value={form.images} onChange={(event) => updateForm('images', event.target.value)} />
+                <textarea rows={2} aria-label="Venue image URLs" value={form.images} onChange={(event) => updateForm('images', event.target.value)} />
               </label>
               <label className="checkbox-field">
                 <input type="checkbox" checked={form.isAvailable} onChange={(event) => updateForm('isAvailable', event.target.checked)} />
-                Show this ground in public search
+                List this venue in public search
               </label>
               <div className="wide-field form-actions">
-                <button className="button button-primary" disabled={busy || uploadingImages}>{busy ? 'Saving…' : editingId === null ? 'Add ground' : 'Save changes'}</button>
+                <button className="button button-primary" disabled={busy || uploadingImages}>{busy ? 'Saving…' : editingId === null ? 'Register Venue' : 'Save Changes'}</button>
               </div>
             </form>
           </section>
