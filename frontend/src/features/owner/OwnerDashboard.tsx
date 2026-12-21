@@ -368,15 +368,21 @@ export function OwnerDashboard({ token }: OwnerDashboardProps) {
                               </button>
                             )}
                             {booking.booking_status === 'confirmed' && booking.payment_method === 'on_site' && booking.payment_status !== 'paid' && (
-                              <button className="text-button" disabled={busyBookingId === booking.id} onClick={() => void updateBooking(booking.id, 'paid')}>Mark paid</button>
+                              <button
+                                className="button button-small button-outline"
+                                disabled={busyBookingId === booking.id}
+                                onClick={() => void updateBooking(booking.id, 'paid')}
+                              >
+                                {busyBookingId === booking.id ? 'Updating...' : 'Mark as paid'}
+                              </button>
                             )}
                             {booking.booking_status !== 'cancelled' && booking.payment_status !== 'paid' && (
                               <button
-                                className="cancel-link"
+                                className="text-button text-button-danger"
                                 disabled={busyBookingId === booking.id}
                                 onClick={() => void updateBooking(booking.id, 'cancel')}
                               >
-                                {booking.booking_status === 'pending' ? 'Reject request' : 'Cancel'}
+                                {busyBookingId === booking.id ? 'Updating...' : (booking.booking_status === 'pending' ? 'Reject request' : 'Cancel')}
                               </button>
                             )}
                           </div>
