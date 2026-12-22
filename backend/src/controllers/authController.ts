@@ -157,7 +157,6 @@ export const register = async (req: Request, res: Response): Promise<any> => {
             ]
         );
 
-        // Send OTP verification email
         await sendEmail(
             normalizedEmail,
             'KhelHub Email Verification OTP',
@@ -282,7 +281,6 @@ export const login = async (req: Request, res: Response): Promise<any> => {
             maxAge: refreshSessionLifetimeMs,
         });
 
-        // Send login alert email
         try {
             await sendEmail(
                 user.email,
